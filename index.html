@@ -417,6 +417,45 @@ html, body {
   background: var(--danger-soft);
   color: var(--danger);
 }
+/* 상품 원가 (선택 입력) */
+button.chip.chip-cost-add {
+  font-family: inherit;
+  background: transparent;
+  color: var(--ink3);
+  border: 1px dashed var(--line);
+  border-radius: 99px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color .12s, color .12s;
+}
+button.chip.chip-cost-add:hover { border-color: var(--pri); color: var(--pri); }
+.chip.chip-cost {
+  background: var(--danger-soft);
+  color: var(--danger);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+}
+.chip.chip-cost input {
+  all: unset;
+  width: 64px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid rgba(217,48,37,.35);
+}
+.chip.chip-cost input::placeholder { color: rgba(217,48,37,.45); }
+.chip.chip-cost .cost-x {
+  all: unset;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  opacity: .6;
+}
+.chip.chip-cost .cost-x:hover { opacity: 1; }
 
 /* prevent wrapping in result/margin cells */
 .q-table td.cell-result,
@@ -872,6 +911,27 @@ tr.total-row td.cell-input {
   font-weight: 700;
 }
 
+/* 다중 행 조합 추천 */
+.multi-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.mode-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 2px; background: var(--card); }
+.mode-btn {
+  font-family: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 5px 13px; border: 0; border-radius: 99px;
+  background: transparent; color: var(--ink2); cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.mode-btn.active { background: var(--pri); color: #fff; }
+.multi-status { font-size: 12px; color: var(--ink3); }
+.multi-status strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.multi-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--ink3); margin-bottom: 14px; }
+.multi-sec { margin-bottom: 16px; }
+.multi-sec:last-child { margin-bottom: 0; }
+.multi-sec-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+.multi-sec-sub { font-size: 11.5px; color: var(--ink3); margin: 1px 0 8px; }
+.multi-note { font-size: 12px; color: var(--ink3); padding: 10px 12px; background: #f7f9fc; border-radius: 8px; }
+.combo-lbl { font-size: 11px; font-weight: 700; color: var(--ink3); margin-right: 2px; }
+.combo-old { font-size: 10.5px; color: var(--ink3); margin-left: 4px; }
+.combo-item-main { flex-wrap: wrap; row-gap: 2px; }
 .empty-tip {
   text-align: center;
   padding: 30px 16px;
@@ -1095,7 +1155,7 @@ tr.total-row td.cell-input {
         <div class="kpi-cell-value"><input type="text" inputmode="numeric" placeholder="2,300,000" value="" data-action="budget"></div>
         <span class="kpi-cell-suffix">원</span>
       </div>
-      <div class="kpi-cell-meta">예산을 입력하세요</div>
+      <div class="kpi-cell-meta" id="kpiBudgetMeta">예산을 입력하세요</div>
     </div>
     <div class="kpi-cell">
       <div class="kpi-cell-label">총 인원</div>
@@ -1103,7 +1163,7 @@ tr.total-row td.cell-input {
         <div class="kpi-cell-value"><input type="text" inputmode="numeric" placeholder="48" value="" data-action="headcount"></div>
         <span class="kpi-cell-suffix">명</span>
       </div>
-      <div class="kpi-cell-meta">인원을 입력하세요</div>
+      <div class="kpi-cell-meta" id="kpiHcMeta">인원을 입력하세요</div>
     </div>
     <div class="kpi-cell kpi-result" id="kpiPayCell">
       <div class="kpi-cell-label">결제 합계</div>
@@ -1266,14 +1326,16 @@ function courseLabel(hours) {
 function calcRow(row) {
   const meta = getRowMeta(row);
   const subtotal = row.price * row.headcount;
-  const marginPerHead = row.price - meta.ext - meta.partner;
+  const cost = Number(row.cost) || 0;  // 상품 원가/인 (선택 입력)
+  const marginPerHead = row.price - meta.ext - meta.partner - cost;
   const marginTotal = marginPerHead * row.headcount;
   return { ...meta, subtotal, marginPerHead, marginTotal };
 }
 
-function calc() {
+function calc() { return calcFrom(state.rows); }
+function calcFrom(rows) {
   let total = 0, totalHeadcount = 0, totalMargin = 0, totalListBase = 0;
-  for (const row of state.rows) {
+  for (const row of rows) {
     const c = calcRow(row);
     total += c.subtotal;
     totalHeadcount += row.headcount;
@@ -1361,6 +1423,16 @@ function renderKpiBar() {
   const marginCell = document.getElementById('kpiMarginCell');
   if (!payEl) return;
 
+  // 예산·인원 칸 보조 문구
+  const bMeta = document.getElementById('kpiBudgetMeta');
+  const hMeta = document.getElementById('kpiHcMeta');
+  if (bMeta) {
+    bMeta.textContent = state.budget > 0
+      ? (state.headcount > 0 ? `인당 ${fmt(Math.round(state.budget / state.headcount))}원` : '\u00a0')
+      : '예산을 입력하세요';
+  }
+  if (hMeta) hMeta.textContent = state.headcount > 0 ? '\u00a0' : '인원을 입력하세요';
+
   if (t.total > 0) {
     payEl.textContent = fmt(t.total);
     payCell.className = 'kpi-cell kpi-result';
@@ -1386,7 +1458,7 @@ function renderKpiBar() {
   }
 
   if (t.total > 0) {
-    marginEl.textContent = fmt(Math.abs(t.totalMargin));
+    marginEl.textContent = (t.totalMargin < 0 ? '-' : '') + fmt(Math.abs(t.totalMargin));
     marginCell.className = 'kpi-cell kpi-highlight' + (t.totalMargin < 0 ? ' kpi-neg' : '');
     const marginRate = t.total > 0 ? (t.totalMargin / t.total * 100) : 0;
     marginMeta.textContent = `마진율 ${marginRate.toFixed(1)}%`;
@@ -1569,7 +1641,8 @@ function renderRow(row, giftPerHead, groupGiftTotal) {
   const giftPerHeadTotal = giftPerHead + groupGiftPerHead;
 
   // 엑셀 정의: 마진 = 연수원 - 제휴사 - 사은품
-  const marginPerHead = oursPerHead - c.partner - giftPerHeadTotal;
+  const rowCost = Number(row.cost) || 0;
+  const marginPerHead = oursPerHead - c.partner - giftPerHeadTotal - rowCost;
 
   let nameEl;
   let badge = '';
@@ -1618,6 +1691,12 @@ function renderRow(row, giftPerHead, groupGiftTotal) {
   // 사은품 (있을 때만)
   if (giftPerHeadTotal > 0) {
     chips.push(`<span class="chip chip-gift">사은품 ${fmt(giftPerHeadTotal)}</span>`);
+  }
+  // 상품 원가 (필요할 때만 입력)
+  if (rowCost > 0 || row.costOpen) {
+    chips.push(`<span class="chip chip-cost">상품 원가 <input type="text" inputmode="numeric" value="${fmtNum(rowCost)}" placeholder="0" data-action="row-cost"><button type="button" class="cost-x" data-action="row-cost-close" title="원가 입력 닫기">×</button></span>`);
+  } else {
+    chips.push(`<button type="button" class="chip chip-cost-add" data-action="row-cost-open">+ 원가 입력</button>`);
   }
 
   return `
@@ -1708,6 +1787,12 @@ function renderTips() {
     return;
   }
 
+  // 견적 행이 2개 이상이면 행 전체를 묶어서 조합 추천
+  if (productRows.length >= 2) {
+    el.innerHTML = renderMultiTips();
+    return;
+  }
+
   // 같은 상품(같은 차시 또는 같은 productId)은 한 번만 제안
   const seenKey = new Set();
   const uniqueRows = [];
@@ -1728,13 +1813,189 @@ function renderTips() {
   }
 
   if (blocks.length === 0) {
-    el.innerHTML = `
-      <div class="empty-tip">조합을 생성할 수 없어요.</div>
-    `;
+    const perHead = state.budget / state.headcount;
+    const maxList = Math.max(0, ...uniqueRows.map(r => getRowMeta(r).list || 0));
+    const reason = perHead > maxList
+      ? `인당 예산 <strong>${fmt(Math.round(perHead))}원</strong>이 상품 정가(최대 ${fmt(maxList)}원)보다 높아서 단가 조합을 만들 수 없어요.<br>연수+상품 세트처럼 정가와 다른 금액은 각 행의 <strong>결제/인</strong> 칸에 직접 입력해 주세요. 결제 합계와 예산 비교에 바로 반영돼요.`
+      : `예산 ${fmt(state.budget)}원 · ${state.headcount}명에 맞는 단가 조합이 없어요.<br>예산이나 인원을 조정해 보세요.`;
+    el.innerHTML = `<div class="empty-tip">${reason}</div>`;
     return;
   }
 
   el.innerHTML = blocks.join('');
+}
+
+// ───── 다중 행 조합 추천 ─────
+const CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+
+function takeModeNow() {
+  if (state.takeMode) return state.takeMode;
+  const n = state.headcount;
+  return (n > 0 && state.rows.length >= 2 && state.rows.every(r => r.headcount === n)) ? 'all' : 'split';
+}
+
+function renderMultiTips() {
+  const rows = state.rows;
+  const k = rows.length;
+  const N = state.headcount, B = state.budget;
+  const mode = takeModeNow();
+  const prices = rows.map(r => Number(r.price) || 0);
+  const effHc = rows.map(r => mode === 'all' ? N : (Number(r.headcount) || 0));
+  const lbl = rows.map((r, i) => CIRCLED[i] || String(i + 1));
+  const names = rows.map(r => getRowMeta(r).name);
+  const cur = calc();
+  const curDiff = B - cur.total;
+  const diffText = d => d === 0 ? '예산 일치 ✓' : (d > 0 ? `예산 ${fmt(d)}원 부족` : `예산 ${fmt(-d)}원 초과`);
+  const enc = obj => JSON.stringify(obj).replace(/"/g, '&quot;');
+  const marginOf = (newPrices, counts) =>
+    calcFrom(rows.map((r, i) => ({ ...r, price: newPrices[i], headcount: counts[i] }))).totalMargin;
+
+  function item({ counts, newPrices, oldPrices, tag, tagCls, apply }) {
+    const sum = counts.reduce((s, n, i) => s + n * newPrices[i], 0);
+    const diff = B - sum;
+    const main = rows.map((r, i) => {
+      const changed = oldPrices && newPrices[i] !== oldPrices[i];
+      return `<span class="combo-lbl">${lbl[i]}</span><strong class="combo-count">${counts[i]}명</strong><span class="combo-x">×</span><strong class="combo-price">${fmt(newPrices[i])}</strong>${changed ? `<span class="combo-old">(기존 ${fmt(oldPrices[i])})</span>` : ''}`;
+    }).join('<span class="combo-plus">+</span>');
+    const totalCount = counts.reduce((a, b) => a + b, 0);
+    return `
+      <div class="combo-item" data-action="apply-multi" data-multi="${enc(apply)}" role="button" tabindex="0">
+        <div class="combo-item-main">${main}
+          <span class="combo-tag ${tagCls}">${tag}</span>
+          ${mode === 'split' ? `<span class="head-diff ${totalCount === N ? 'exact' : ''}">총 ${totalCount}명${totalCount === N ? ' ✓' : ` (${totalCount > N ? '+' : ''}${totalCount - N})`}</span>` : ''}
+        </div>
+        <div class="combo-item-meta">합계 ${fmt(sum)}원 · ${diffText(diff)} · 마진 <span class="combo-margin">${fmt(marginOf(newPrices, counts))}원</span></div>
+      </div>`;
+  }
+
+  // ① 단가 고정 → 인원 배분
+  let secA = '';
+  if (prices.some(p => p <= 0)) {
+    secA = '<div class="multi-note">단가가 0원인 행이 있어요. 결제/인 칸에 단가를 입력해 주세요.</div>';
+  } else if (mode === 'all') {
+    const sumP = prices.reduce((a, b) => a + b, 0);
+    const lo = Math.floor(B / sumP);
+    const ns = [];
+    if (lo >= 1) ns.push(lo);
+    if (B % sumP !== 0) ns.push(lo + 1);
+    secA = ns.map(n => item({
+      counts: rows.map(() => n), newPrices: prices, oldPrices: null,
+      tag: `전원 ${n}명`, tagCls: 'tier1',
+      apply: { hcs: rows.map(r => [r.id, n]) },
+    })).join('');
+  } else if (k > 5) {
+    secA = '<div class="multi-note">행이 6개 이상이면 인원 배분 추천은 생략돼요. (5개 행까지 지원)</div>';
+  } else {
+    const Tmin = Math.max(k, N - 6), Tmax = N + 6;
+    const found = [];
+    const cnt = new Array(k).fill(0);
+    let iter = 0, bail = false;
+    (function rec(i, total, sum) {
+      if (bail) return;
+      if (i === k) { if (total >= Tmin) found.push({ counts: cnt.slice(), total, sum }); return; }
+      const rest = k - i - 1;
+      for (let a = 1; total + a + rest <= Tmax; a++) {
+        if (++iter > 600000) { bail = true; return; }
+        cnt[i] = a;
+        rec(i + 1, total + a, sum + a * prices[i]);
+      }
+    })(0, 0, 0);
+    if (bail) {
+      secA = '<div class="multi-note">인원이 많아 인원 배분 탐색을 생략했어요.</div>';
+    } else {
+      found.sort((x, y) =>
+        Math.abs(B - x.sum) - Math.abs(B - y.sum) ||
+        Math.abs(x.total - N) - Math.abs(y.total - N));
+      secA = found.slice(0, 6).map(f => item({
+        counts: f.counts, newPrices: prices, oldPrices: null,
+        tag: B - f.sum === 0 ? '정확히 일치' : '가장 가까운 조합',
+        tagCls: B - f.sum === 0 ? 'single' : 'tier3',
+        apply: { hcs: rows.map((r, i) => [r.id, f.counts[i]]) },
+      })).join('');
+    }
+  }
+
+  // ② 인원 고정 → 단가 조정
+  let secB = '';
+  const active = rows.map((r, i) => i).filter(i => effHc[i] > 0);
+  if (active.length === 0) {
+    secB = '<div class="multi-note">각 행의 인원을 입력하면 단가 조정 조합을 추천해 드려요.</div>';
+  } else {
+    const base = effHc.reduce((s, h, i) => s + h * prices[i], 0);
+    const cap = Math.max(500000, 3 * Math.max(...prices));
+    const seen = new Set();
+    const exact = [], near = [];
+    const push = (np, changed, isExact) => {
+      const key = np.join(',');
+      if (seen.has(key)) return;
+      seen.add(key);
+      const tier = changed.every(i => np[i] % 10000 === 0) ? 1 : changed.every(i => np[i] % 5000 === 0) ? 2 : 3;
+      const delta = changed.reduce((s, i) => s + Math.abs(np[i] - prices[i]), 0);
+      (isExact ? exact : near).push({ np, changed, tier, delta });
+    };
+    // 한 행만 조정
+    for (const i of active) {
+      const need = B - (base - effHc[i] * prices[i]);
+      if (need <= 0) continue;
+      const p = need / effHc[i];
+      if (Number.isInteger(p)) {
+        if (p !== prices[i] && p >= 1000 && p <= cap) { const np = prices.slice(); np[i] = p; push(np, [i], true); }
+      } else {
+        const pr = Math.round(p / 1000) * 1000;
+        if (pr >= 1000 && pr <= cap && pr !== prices[i]) { const np = prices.slice(); np[i] = pr; push(np, [i], false); }
+      }
+    }
+    // 두 행 조정 (천원 단위)
+    for (let a = 0; a < active.length; a++) {
+      for (let b = a + 1; b < active.length; b++) {
+        const i = active[a], j = active[b];
+        const others = base - effHc[i] * prices[i] - effHc[j] * prices[j];
+        for (let pi = Math.max(1000, prices[i] - 30000); pi <= prices[i] + 30000; pi += 1000) {
+          if (pi === prices[i]) continue;
+          const need = B - others - effHc[i] * pi;
+          if (need <= 0 || need % effHc[j] !== 0) continue;
+          const pj = need / effHc[j];
+          if (pj % 1000 !== 0 || pj < 1000 || pj > cap || pj === prices[j]) continue;
+          const np = prices.slice(); np[i] = pi; np[j] = pj; push(np, [i, j], true);
+        }
+      }
+    }
+    const pool = exact.length ? exact : near.sort((x, y) =>
+      Math.abs(B - effHc.reduce((s, h, t) => s + h * x.np[t], 0)) - Math.abs(B - effHc.reduce((s, h, t) => s + h * y.np[t], 0)));
+    if (exact.length) pool.sort((x, y) => x.tier - y.tier || x.changed.length - y.changed.length || x.delta - y.delta);
+    secB = pool.slice(0, 6).map(r => item({
+      counts: effHc, newPrices: r.np, oldPrices: prices,
+      tag: exact.length ? (r.tier === 1 ? '만원 단위' : r.tier === 2 ? '5천원 단위' : '천원 단위') : '가장 가까운 조합',
+      tagCls: exact.length ? 'tier' + r.tier : 'tier3',
+      apply: { prices: rows.map((x, i) => [x.id, r.np[i]]), hcs: mode === 'all' ? rows.map(x => [x.id, N]) : null },
+    })).join('') || '<div class="multi-note">맞는 단가 조합을 찾지 못했어요.</div>';
+  }
+
+  return `
+    <div class="multi-head">
+      <div class="mode-switch" role="group" aria-label="수강 방식">
+        <button class="mode-btn ${mode === 'all' ? 'active' : ''}" data-action="take-mode" data-mode="all">전원이 모든 과정 수강</button>
+        <button class="mode-btn ${mode === 'split' ? 'active' : ''}" data-action="take-mode" data-mode="split">인원을 나눠 수강</button>
+      </div>
+      <div class="multi-status">현재 입력 합계 <strong>${fmt(cur.total)}원</strong> · ${diffText(curDiff)}</div>
+    </div>
+    <div class="multi-legend">${rows.map((r, i) => `<span>${lbl[i]} ${names[i]} · ${fmt(prices[i])}원${mode === 'split' ? ` · ${effHc[i]}명` : ''}</span>`).join('')}</div>
+    <div class="multi-sec">
+      <div class="multi-sec-title">단가는 그대로, ${mode === 'all' ? '인원을 바꾸면' : '인원을 나누면'}</div>
+      <div class="multi-sec-sub">${mode === 'all' ? '전원이 모든 과정을 수강 · 과정별 인원이 같아요' : '한 사람이 한 과정만 수강 · 과정별 인원의 합이 총 인원 ' + N + '명 근처'} · 클릭하면 적용됩니다</div>
+      <div class="combo-list">${secA}</div>
+    </div>
+    <div class="multi-sec">
+      <div class="multi-sec-title">인원은 그대로, 단가를 조정하면</div>
+      <div class="multi-sec-sub">${mode === 'all' ? `과정별 ${N}명 기준` : '행별로 입력한 인원 기준'} · 클릭하면 적용됩니다</div>
+      <div class="combo-list">${secB}</div>
+    </div>`;
+}
+
+function applyMulti(d) {
+  if (d.prices) d.prices.forEach(([id, pr]) => { const r = state.rows.find(x => x.id === id); if (r) r.price = pr; });
+  if (d.hcs) d.hcs.forEach(([id, n]) => { const r = state.rows.find(x => x.id === id); if (r) r.headcount = n; });
+  render();
 }
 
 // 한 견적 행에 대해 예산 + 인원에 맞는 단가 조합 후보들을 생성
@@ -1852,8 +2113,9 @@ function renderCombo(c, row, meta, targetTotal, budget, idx) {
 
   const discountA = meta.list > 0 ? (1 - c.priceA / meta.list) * 100 : 0;
   const discountB = meta.list > 0 ? (1 - c.priceB / meta.list) * 100 : 0;
-  const marginA = (c.priceA - meta.ext - meta.partner - giftPerHead) * c.countA;
-  const marginB = (c.priceB - meta.ext - meta.partner - giftPerHead) * c.countB;
+  const rc = Number(row.cost) || 0;
+  const marginA = (c.priceA - meta.ext - meta.partner - giftPerHead - rc) * c.countA;
+  const marginB = (c.priceB - meta.ext - meta.partner - giftPerHead - rc) * c.countB;
   const totalMargin = marginA + marginB;
 
   // 조합 데이터를 data-attribute로 인코딩 (클릭 시 적용)
@@ -1983,6 +2245,25 @@ function bindEvents() {
       const row = findRow(el);
       if (row) attachAmount(el, n => row.price = n);
     }
+    else if (action === 'row-cost') {
+      const row = findRow(el);
+      if (row) attachAmount(el, n => row.cost = n);
+    }
+    else if (action === 'row-cost-open') {
+      const row = findRow(el);
+      if (!row) return;
+      el.onclick = () => {
+        row.costOpen = true;
+        render();
+        const inp = document.querySelector(`tr[data-row-id="${row.id}"] [data-action="row-cost"]`);
+        if (inp) inp.focus();
+      };
+    }
+    else if (action === 'row-cost-close') {
+      const row = findRow(el);
+      if (!row) return;
+      el.onclick = () => { row.cost = 0; row.costOpen = false; render(); };
+    }
     else if (action === 'row-discount') {
       const row = findRow(el);
       if (!row) return;
@@ -2013,6 +2294,17 @@ function bindEvents() {
         const row = findRow(el);
         if (row) state.rows = state.rows.filter(x => x.id !== row.id);
         render();
+      };
+    }
+
+    // 수강 방식 전환 / 다중 행 조합 적용
+    else if (action === 'take-mode') {
+      el.onclick = () => { state.takeMode = el.dataset.mode; render(); };
+    }
+    else if (action === 'apply-multi') {
+      el.onclick = () => {
+        try { applyMulti(JSON.parse(el.dataset.multi.replace(/&quot;/g, '"'))); }
+        catch (e) { console.error(e); }
       };
     }
 
