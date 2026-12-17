@@ -1,712 +1,2124 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>발송 주소 검사기</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학교맞춤 예산견적 문의</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-@font-face{font-family:Pretendard;font-weight:400;font-display:swap;src:url(fonts/Regular.woff2) format("woff2")}
-@font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/SemiBold.woff2) format("woff2")}
-@font-face{font-family:Pretendard;font-weight:700;font-display:swap;src:url(fonts/Bold.woff2) format("woff2")}
-:root{--sign:#0b4ea2;--sign-d:#083c7e;--tint:#e6eef8;--ground:#eff3f7;--ink:#15202d;--sub:#56657a;--line:#d6dee8;--err:#bf2419;--errbg:#fdebe9;--chk:#875000;--chkbg:#fff1d6;--ok:#17693f;--okbg:#e2f4ea}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.55 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
-main{max-width:860px;margin:0 auto;padding:36px 24px 72px;display:grid;gap:20px;align-items:start}
-p{margin:0}h2{font-size:17px;font-weight:700;margin:0}
-.sub{color:var(--sub)}
-
-/* 도로명판 */
-.sign{justify-self:start;background:var(--sign);padding:5px 34px 5px 5px;border-radius:10px 4px 4px 10px;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 50%,calc(100% - 28px) 100%,0 100%)}
-.sign>div{border:2px solid #fff;border-radius:7px;padding:9px 22px 10px 18px;color:#fff}
-h1{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:0}
-#ver{font-size:13px;line-height:1.4;color:#fff;margin-top:3px}#ver:empty{display:none}
-
-.in{background:#fff;border-radius:14px;padding:22px;display:grid;gap:14px}
-textarea{width:100%;height:240px;padding:14px;border:1px solid #b9c5d3;border-radius:8px;background:#fbfcfe;color:var(--ink);font:14px/1.65 Pretendard,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;white-space:pre;resize:vertical}
-textarea::placeholder{color:#64748a;white-space:pre-wrap}
-button,select{font:inherit;color:var(--ink)}
-button{cursor:pointer;border:0;background:none;border-radius:8px;padding:9px 14px;font-weight:600}
-button:hover{background:var(--tint)}
-:focus-visible{outline:3px solid #7fb0ec;outline-offset:2px}
-textarea:focus-visible{outline-offset:0}
-.main{background:var(--sign);color:#fff;font-weight:700;padding:11px 26px}.main:hover{background:var(--sign-d)}
-.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.acts #sample{margin-left:auto}
-.acts button:not(.main){color:var(--sub)}.acts button:not(.main):hover{color:var(--ink)}
-#dbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
-progress{appearance:none;width:100%;height:6px;border:0;border-radius:3px;overflow:hidden;background:var(--tint)}
-progress::-webkit-progress-bar{background:var(--tint)}progress::-webkit-progress-value{background:var(--sign)}progress::-moz-progress-bar{background:var(--sign)}
-.msg{font-size:14px;color:var(--sub)}.msg:empty{display:none}
-#mapbox{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
-summary{cursor:pointer;font-weight:600;color:var(--sub);border-radius:4px;width:max-content}
-.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
-.map label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
-select{padding:8px 10px;border:1px solid #b9c5d3;border-radius:8px;background:#fff;max-width:100%;min-width:0}
-
-/* 결과 */
-#resbox{background:#fff;border-radius:14px;min-width:0;overflow:hidden}
-.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto}
-.tabs button{border-radius:0;padding:16px 16px 13px;border-bottom:3px solid transparent;display:flex;gap:7px;align-items:baseline;white-space:nowrap;color:var(--sub)}
-.tabs button:hover{background:none;color:var(--ink)}.tabs button:focus-visible{outline-offset:-4px}
-.tabs b{font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
-.tabs button[aria-pressed=true]{border-color:var(--sign);color:var(--ink)}
-.tabs .오류 b{color:var(--err)}.tabs .확인 b{color:var(--chk)}.tabs .정상 b{color:var(--ok)}.tabs .오류,.tabs .확인,.tabs .정상{background:none}
-.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 16px}
-.tools select{margin-right:auto;width:260px}.tools button{color:var(--sign)}
-.wrap{overflow:auto;max-height:calc(100vh - 190px);min-height:200px}
-table{border-collapse:collapse;width:100%;min-width:680px}
-th{position:sticky;top:0;z-index:1;background:#f6f8fb;color:var(--sub);font-size:13px;font-weight:600;text-align:left;white-space:nowrap;padding:8px 12px;box-shadow:inset 0 -1px var(--line)}
-td{padding:13px 12px;border-bottom:1px solid #e6ebf1;vertical-align:top}
-th:first-child,td:first-child{padding-left:20px;width:52px}
-td.n{color:var(--sub);font-variant-numeric:tabular-nums;width:56px}
-td.v{width:68px}td.w{width:36%;font-weight:600}td.w div+div{margin-top:3px}td.w i{font-style:normal;font-weight:400;color:var(--sub)}
-td.a{overflow-wrap:anywhere}.ref{margin-top:5px;font-size:14px;color:var(--sign)}
-.z{font-variant-numeric:tabular-nums;color:var(--sub);margin-right:8px}.ref .z{color:inherit}
-.b{display:inline-block;padding:2px 9px;border-radius:5px;font-weight:700;font-size:13px;white-space:nowrap}
-.b.오류{background:var(--errbg);color:var(--err)}.b.확인{background:var(--chkbg);color:var(--chk)}.b.정상{background:var(--okbg);color:var(--ok)}
-input[type=checkbox]{width:17px;height:17px;margin:3px 0 0;accent-color:var(--sign);cursor:pointer}
-tr.done td:not(:first-child){opacity:.45}
-#empty{padding:44px 20px;text-align:center}
-@media(min-width:1080px){
-  main.has{max-width:1560px;grid-template-columns:370px minmax(0,1fr)}
-  main.has .sign{grid-column:1/-1}
-  main.has .in{position:sticky;top:20px}
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --pri:#1a5fd0; --pri2:#4a86e8; --pri-soft:#e8f0fc; --pri-deep:#123a80;
+  --ok:#188038; --warn:#e8710a; --danger:#d93025;
+  --ink:#1c1f23; --ink2:#5f6368; --ink3:#8b9198;
+  --line:#e3e6ea; --line2:#f1f3f5;
+  --bg:#f4f6f9; --card:#fff; --gray-bar:#c9d3e0; --r:12px;
+  /* 하위 호환 alias */
+  --bg-warm:#edf1f7; --ink-1:#5f6368; --ink-2:#8b9198; --line-soft:#f1f3f5;
+  --primary:#1a5fd0; --primary-soft:#e8f0fc; --primary-deep:#123a80;
+  --positive:#188038; --positive-soft:#e6f4ea;
+  --warning:#e8710a; --warning-soft:#fef7e0;
+  --danger-soft:#fce8e6; --neutral-input:#f4f6f9;
 }
-@media(max-width:600px){main{padding:20px 14px 48px}h1{font-size:23px}.in{padding:16px}.acts #sample{margin-left:0}.tools select{width:100%}}
-/* === 테마 === */
-/* 다크: 넓은 작업 화면 */
-:root{--sign:#5aa9ff;--sign-d:#86c0ff;--tint:#22324a;--ground:#131c2a;--ink:#e9eff8;--sub:#9db0c9;--line:#2c3d56;--err:#ff8f86;--errbg:#4a2329;--chk:#ffc66b;--chkbg:#463516;--ok:#74d9a0;--okbg:#17402c;color-scheme:dark}
-.sign{clip-path:none;background:none;padding:0}.sign>div{border:0;padding:0;display:flex;gap:16px;align-items:baseline;color:var(--ink)}h1{font-size:24px}#ver{color:var(--sub);font-size:14px}
-@media(min-width:1080px){main.has{max-width:none!important;grid-template-columns:minmax(0,1fr) 340px!important;padding:24px 28px}
-main.has .in{grid-column:2;grid-row:2}main.has #resbox{grid-column:1;grid-row:2}}
-.in,#resbox{background:#1b2738;border-radius:10px}textarea,select{background:#131c2a;border-color:#3b4f6d}textarea::placeholder{color:var(--sub)}
-.main{color:#0d1726}th{background:#223047}td{border-color:#27374f}
+html, body {
+  margin: 0; padding: 0;
+  font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app { max-width: 1200px; margin: 0 auto; padding: 32px 40px 60px; }
 
-main.has .acts #sample{margin:0}
-main.has .acts{display:grid;grid-template-columns:1fr 1fr}main.has .acts .main{grid-column:1/-1}main.has .acts button:not(.main){margin:0;background:var(--tint)}
-input[type=checkbox]{appearance:none;border:1.5px solid var(--sub);border-radius:4px;background:transparent;display:grid;place-items:center}
-input[type=checkbox]:checked{background:var(--sign);border-color:var(--sign)}input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid var(--field);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-:root{--ground:#f3f5f7;--panel:#ffffff;--field:#ffffff;--head:#f7f8fa;--tint:#eff2f5;--line:#e6e9ed;--edge:#bcc4ce;--ink:#1c232c;--sub:#5a6472;--sign:#1f62b5;--sign-d:#174c8e;--onbtn:#ffffff;--err:#b8231a;--errbg:#fde7e4;--chk:#805000;--chkbg:#fff0cf;--ok:#176a41;--okbg:#e0f4e8}
-.in,#resbox{background:var(--panel)}textarea,select{background:var(--field);border-color:var(--edge)}.main{color:var(--onbtn)}th{background:var(--head)}td{border-color:var(--line)}
-:root{color-scheme:light}
-h1{font-size:26px}
-.in,#resbox{box-shadow:0 0 0 1px var(--line);border-radius:12px}
-td{padding-top:15px;padding-bottom:15px}td.a{font-size:16px}.ref{font-size:15px;margin-top:4px}
-tbody tr:hover td{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}#pick{color:var(--sign);padding:6px 10px;margin:-6px -10px -6px 0;white-space:nowrap}
-.in.drag{outline:3px dashed var(--sign);outline-offset:-3px}
-.cp{padding:1px 9px;margin-left:8px;font-size:13px;color:var(--sub);background:var(--tint);border-radius:6px;white-space:nowrap}
-.tools #save{background:var(--sign);color:var(--onbtn)}.tools #save:hover{background:var(--sign-d)}
+/* ───── HEADER ───── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.title-block {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.title-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.title-text:hover { color: var(--pri-deep); }
+.title-text:hover span { color: var(--pri-deep); }
+.title-text span { color: var(--pri); }
+.title-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  letter-spacing: -0.01em;
+}
+
+/* ───── BUDGET STRIP ───── */
+/* ───── KPI BAR ───── */
+.kpi-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.05);
+}
+@media (max-width: 760px) {
+  .kpi-bar { grid-template-columns: 1fr 1fr; }
+  .kpi-cell:nth-child(2) { border-right: 0; }
+  .kpi-cell:nth-child(1),
+  .kpi-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
+}
+.kpi-cell {
+  padding: 16px 20px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.kpi-cell:last-child { border-right: 0; }
+.kpi-cell-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink3);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+.kpi-cell-body { display: flex; align-items: baseline; gap: 3px; min-width: 0; }
+.kpi-cell-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.kpi-cell-value input {
+  all: unset;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  cursor: text;
+}
+.kpi-cell-value input::placeholder { color: #c8ccd2; }
+.kpi-cell-suffix { font-size: 13px; color: var(--ink3); font-weight: 500; flex-shrink: 0; }
+.kpi-cell-meta { font-size: 11px; color: var(--ink3); margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-cell.kpi-result .kpi-cell-value { color: var(--pri); }
+.kpi-cell.kpi-result.kpi-ok .kpi-cell-value { color: var(--ok); }
+.kpi-cell.kpi-result.kpi-warn .kpi-cell-value { color: var(--warn); }
+.kpi-cell.kpi-result.kpi-over .kpi-cell-value { color: var(--danger); }
+.kpi-cell.kpi-highlight { background: var(--pri); }
+.kpi-cell.kpi-highlight .kpi-cell-label { color: rgba(255,255,255,.65); }
+.kpi-cell.kpi-highlight .kpi-cell-value { color: #fff; }
+.kpi-cell.kpi-highlight .kpi-cell-suffix { color: rgba(255,255,255,.6); }
+.kpi-cell.kpi-highlight .kpi-cell-meta { color: rgba(255,255,255,.6); }
+.kpi-cell.kpi-highlight.kpi-neg .kpi-cell-value { color: #ffd0cc; }
+/* 인사이트 박스 */
+.insight-bar {
+  margin: 0 20px 14px;
+  padding: 11px 15px;
+  background: linear-gradient(90deg, #e9f0fd, #f8fbff);
+  border-left: 3px solid var(--pri);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+  display: none;
+}
+.insight-bar.visible { display: block; }
+
+/* ───── MAIN TABLE ───── */
+.table-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  margin-bottom: 18px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(16,24,40,.05);
+}
+.table-card-head {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.table-card-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.2px;
+}
+.add-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.add-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 99px;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: border-color .12s, background .12s, color .12s;
+}
+.add-btn:hover {
+  border-color: var(--pri);
+  background: var(--pri-soft);
+  color: var(--pri);
+}
+.add-btn.primary {
+  background: var(--pri-soft);
+  border-color: var(--pri-soft);
+  color: var(--pri-deep);
+}
+.add-btn.primary:hover {
+  background: var(--pri);
+  color: #fff;
+  border-color: var(--pri);
+}
+.add-btn.gift {
+  background: var(--danger-soft);
+  border-color: var(--danger-soft);
+  color: var(--danger);
+}
+.add-btn.gift:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.add-btn-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+  display: inline-block;
+  align-self: center;
+}
+
+.q-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  table-layout: fixed;
+}
+.q-table colgroup .col-product { width: auto; }
+.q-table colgroup .col-discount { width: 80px; }
+.q-table colgroup .col-price { width: 110px; }
+.q-table colgroup .col-headcount { width: 70px; }
+.q-table colgroup .col-result { width: 140px; }
+.q-table colgroup .col-margin { width: 140px; }
+.q-table colgroup .col-del { width: 40px; }
+.q-table thead th {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink3);
+  padding: 10px 14px;
+  text-align: right;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: #f7f8fa;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.q-table thead th:first-child { text-align: left; }
+.q-table tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+  font-feature-settings: 'tnum';
+}
+.q-table tbody tr:last-child td { border-bottom: 0; }
+.q-table tbody tr:hover { background: rgba(26,95,208,.03); }
+
+/* row label */
+.q-table td.row-label {
+  text-align: left;
+  min-width: 220px;
+}
+.row-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.row-tags {
+  display: flex;
+  gap: 5px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+}
+.tag.list { background: var(--neutral-input); color: var(--ink-2); }
+.tag.ext { background: var(--positive-soft); color: var(--positive); }
+.tag.partner { background: var(--warning-soft); color: var(--warning); }
+
+/* row select for memberships */
+.row-select {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0;
+  cursor: pointer;
+  outline: 0;
+  appearance: none;
+}
+
+/* input cells */
+.q-table td.cell-input {
+  width: 110px;
+  text-align: right;
+}
+.q-table td.cell-input.small { width: 75px; }
+.q-table td.cell-input.discount { width: 85px; }
+.q-table td.cell-input.discount input {
+  background: var(--positive-soft);
+  font-weight: 700;
+  padding-right: 24px;
+}
+.q-table td.cell-input.discount input:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--positive);
+}
+.q-table td.cell-input.discount .input-suffix {
+  position: relative;
+  display: block;
+}
+.q-table td.cell-input.discount .input-suffix .suffix {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--ink-2);
+  font-weight: 700;
+  pointer-events: none;
+}
+.q-table td.cell-input input {
+  width: 100%;
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  border: 0;
+  border-radius: 7px;
+  background: var(--neutral-input);
+  color: var(--ink);
+  font-feature-settings: 'tnum';
+  outline: 0;
+  transition: background 0.12s, box-shadow 0.12s;
+}
+.q-table td.cell-input input:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(26,95,208,.14);
+}
+.q-table td.cell-input.price input {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  font-size: 14px;
+  font-weight: 800;
+}
+.q-table td.cell-input.price input:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.q-table td.cell-result {
+  width: 130px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 14px;
+}
+.q-table td.cell-margin {
+  width: 100px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 13px;
+  font-feature-settings: 'tnum';
+}
+.cell-margin.pos { color: var(--positive); }
+.cell-margin.neg { color: var(--danger); }
+
+.q-table td.cell-del {
+  width: 30px;
+  padding: 0 6px;
+  text-align: center;
+}
+
+/* row-chips inside product cell */
+.row-chips {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+.chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+  margin: 2px 4px 2px 0;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-feature-settings: 'tnum';
+}
+.chip.chip-ours {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+}
+.chip.chip-ext {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+.chip.chip-partner {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.chip.chip-gift {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* prevent wrapping in result/margin cells */
+.q-table td.cell-result,
+.q-table td.cell-margin {
+  white-space: nowrap;
+}
+
+/* row badge */
+.kind-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  margin-right: 6px;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.kind-badge.course { background: var(--primary-soft); color: var(--primary-deep); }
+.kind-badge.membership { background: var(--positive-soft); color: var(--positive); }
+.kind-badge.package { background: var(--warning-soft); color: var(--warning); }
+.kind-badge.gift { background: var(--danger-soft); color: var(--danger); }
+
+/* 사은품 행 */
+tr.gift-tr td {
+  background: #FFF8F8;
+}
+tr.gift-tr:hover td { background: #FFF0F0; }
+tr.gift-tr td.cell-input.gift-price input {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+tr.gift-tr td.cell-input.gift-price input:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--danger);
+}
+tr.gift-tr td.gift-amount {
+  color: var(--danger);
+}
+tr.gift-tr .gift-name-input {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+tr.gift-tr .gift-name-input:focus {
+  outline: none;
+  border-color: var(--danger);
+  background: #fff;
+}
+tr.gift-tr .gift-toggle {
+  border: 1px solid var(--line);
+  background: var(--bg-warm);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  color: var(--ink-1);
+  width: 100%;
+}
+tr.gift-tr .gift-toggle.per-person {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-soft);
+}
+tr.gift-tr td .dot {
+  color: var(--ink-2);
+  opacity: 0.4;
+  font-size: 14px;
+}
+
+.row-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.row-name-line .row-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-list-note {
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: 3px;
+  font-weight: 500;
+}
+.del-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 16px;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+}
+.del-btn:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* total row */
+tr.total-row td {
+  background: #f7f9fc;
+  border-top: 2px solid var(--pri);
+  border-bottom: 0;
+  padding: 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+tr.total-row td.row-label {
+  font-weight: 800;
+  color: var(--ink);
+}
+tr.total-row td.cell-result {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary-deep);
+  white-space: nowrap;
+  background: var(--primary-soft) !important;
+}
+tr.total-row td.cell-margin {
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--positive-soft) !important;
+}
+tr.total-row td.cell-margin.pos { color: var(--positive); }
+tr.total-row td.cell-margin.neg { color: var(--danger); background: var(--danger-soft) !important; }
+tr.total-row td.cell-input {
+  text-align: right;
+  font-weight: 800;
+  color: var(--ink-1);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.budget-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  margin-left: 8px;
+  letter-spacing: -0.01em;
+  vertical-align: middle;
+  font-feature-settings: 'tnum';
+}
+.budget-badge.ok { background: var(--positive-soft); color: var(--positive); }
+.budget-badge.under { background: var(--warning-soft); color: var(--warning); }
+.budget-badge.over { background: var(--danger-soft); color: var(--danger); }
+
+.total-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  margin-right: 4px;
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  vertical-align: middle;
+}
+.total-tag.margin {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.total-cell-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  margin-bottom: 1px;
+  text-align: right;
+}
+.total-cell-value {
+  font-size: 16px;
+  font-weight: 800;
+  text-align: right;
+  font-feature-settings: 'tnum';
+  white-space: nowrap;
+}
+
+/* ───── BOTTOM ───── */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.bottom-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 22px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.05);
+}
+.bottom-card-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.kpi-grid-2 .kpi {
+  padding: 18px 18px;
+}
+.kpi-grid-2 .kpi-value {
+  font-size: 24px;
+}
+.kpi {
+  padding: 12px 14px;
+  background: #f7f9fc;
+  border-radius: 10px;
+}
+.kpi-label {
+  font-size: 11px;
+  color: var(--ink3);
+  font-weight: 600;
+  letter-spacing: .01em;
+  margin-bottom: 3px;
+}
+.kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pri);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.kpi-value.pos { color: var(--positive); }
+.kpi-value.neg { color: var(--danger); }
+
+.progress-block {
+  margin-top: 8px;
+}
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.progress-label {
+  font-size: 12px;
+  color: var(--ink-1);
+  font-weight: 600;
+}
+.progress-value {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  font-feature-settings: 'tnum';
+}
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.25s;
+}
+.progress-bar-fill.over { background: var(--danger); }
+.progress-bar-fill.full { background: var(--positive); }
+
+/* tip box */
+.tip {
+  padding: 12px 14px;
+  border-radius: 9px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-left: 3px solid;
+}
+.tip:last-child { margin-bottom: 0; }
+.tip.diff-over {
+  background: var(--danger-soft);
+  border-left-color: var(--danger);
+  color: var(--ink);
+}
+.tip.diff-under {
+  background: var(--warning-soft);
+  border-left-color: var(--warning);
+  color: var(--ink);
+}
+.tip.diff-ok {
+  background: var(--positive-soft);
+  border-left-color: var(--positive);
+  color: var(--ink);
+}
+.tip.diff-suggest {
+  background: linear-gradient(90deg,#e9f0fd,#f8fbff);
+  border-left-color: var(--pri);
+  color: var(--ink);
+}
+.tip.diff-warn {
+  background: var(--danger-soft);
+  border-left-color: var(--danger);
+  color: var(--ink);
+}
+.tip-headline {
+  font-weight: 700;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.tip-headline strong {
+  font-weight: 800;
+  font-feature-settings: 'tnum';
+}
+.tip-detail {
+  font-size: 12px;
+  color: var(--ink-1);
+  line-height: 1.5;
+  font-feature-settings: 'tnum';
+}
+.tip-detail strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+.tip-list {
+  font-size: 12px;
+  color: var(--ink-1);
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+.tip-list li { margin-top: 2px; }
+/* combination suggestion blocks */
+.combo-block {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.combo-block:last-child { margin-bottom: 0; }
+.combo-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.combo-block-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.combo-block-meta {
+  font-size: 11px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.combo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.combo-item {
+  background: var(--bg-warm);
+  border-radius: 8px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--primary);
+  cursor: pointer;
+  transition: background 0.12s, transform 0.08s, box-shadow 0.12s;
+  user-select: none;
+}
+.combo-item:hover {
+  background: var(--primary-soft);
+  box-shadow: 0 2px 8px rgba(111, 159, 224, 0.18);
+  transform: translateY(-1px);
+}
+.combo-item:active {
+  transform: translateY(0);
+}
+.combo-item-main {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.combo-item-main .combo-price {
+  color: var(--primary-deep);
+  font-weight: 800;
+  font-feature-settings: 'tnum';
+}
+.combo-item-main .combo-count {
+  color: var(--ink);
+  font-weight: 800;
+  font-feature-settings: 'tnum';
+}
+.combo-item-main .combo-x,
+.combo-item-main .combo-plus {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.combo-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.combo-tag.single { background: var(--positive-soft); color: var(--positive); }
+.combo-tag.tier1 { background: var(--primary-soft); color: var(--primary-deep); }
+.combo-tag.tier2 { background: var(--warning-soft); color: var(--warning); }
+.combo-tag.tier3 { background: var(--line-soft); color: var(--ink-1); }
+
+.head-diff {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-left: 4px;
+  background: var(--bg);
+  color: var(--ink-2);
+  letter-spacing: 0;
+}
+.head-diff.exact {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+.combo-item-meta {
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: 4px;
+  font-feature-settings: 'tnum';
+}
+.combo-margin {
+  color: var(--positive);
+  font-weight: 700;
+}
+
+.empty-tip {
+  text-align: center;
+  padding: 30px 16px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.empty-tip-ico {
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+/* gifts */
+.gifts-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+.gifts-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.gifts-panel-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gifts-panel-title-meta {
+  font-size: 11px;
+  color: var(--ink-2);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-left: 8px;
+}
+
+/* gifts inline (inside quote table card) */
+.gifts-inline {
+  border-top: 1px solid var(--line-soft);
+  padding: 14px 20px 16px;
+  background: var(--bg-warm);
+}
+.gifts-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gifts-inline-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gifts-inline-meta {
+  font-size: 11px;
+  color: var(--ink-2);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-left: 6px;
+}
+.gifts-add-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--ink-1);
+  letter-spacing: -0.01em;
+}
+.gifts-add-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.gift-row {
+  display: grid;
+  grid-template-columns: 1fr 130px 90px 30px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.gift-row:last-child { margin-bottom: 0; }
+.gift-row input {
+  width: 100%;
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 7px;
+  background: var(--neutral-input);
+  color: var(--ink);
+  outline: 0;
+}
+.gift-row input[type="text"]:not([data-action="gift-price"]) {
+  text-align: left;
+}
+.gift-row input[data-action="gift-price"] {
+  text-align: right;
+  font-feature-settings: 'tnum';
+  font-weight: 700;
+}
+.gift-row input:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.gift-row .input-suffix { position: relative; }
+.gift-row .input-suffix input { padding-right: 28px; }
+.gift-row .input-suffix .suffix {
+  position: absolute;
+  right: 11px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--ink-2);
+  pointer-events: none;
+  font-weight: 600;
+}
+.gift-toggle {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 7px;
+  padding: 8px 0;
+  cursor: pointer;
+  color: var(--ink-1);
+}
+.gift-toggle.per-person {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  border-color: var(--primary-soft);
+}
+.gift-add-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 1px dashed var(--line);
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-1);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.gift-add-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.gifts-empty {
+  text-align: center;
+  padding: 18px 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+/* utility */
+.muted { color: var(--ink-2); font-weight: 500; }
+
+/* ───── 패키지 인라인 칩 드롭 ───── */
+.pkg-drop { display: none; padding: 10px 16px 12px; background: var(--line2); border-bottom: 1px solid var(--line); }
+.pkg-drop.open { display: block; }
+.pkg-drop-label { font-size: 11px; color: var(--ink3); margin-bottom: 8px; font-weight: 600; letter-spacing: .02em; }
+.pkg-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pkg-chip {
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  padding: 5px 13px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  cursor: pointer; transition: border-color .12s, background .12s, color .12s;
+  white-space: nowrap;
+}
+.pkg-chip:hover { border-color: var(--pri); background: var(--pri-soft); color: var(--pri-deep); }
+.pkg-chip .pkg-chip-price { color: var(--ink3); font-weight: 500; margin-left: 4px; font-size: 11px; }
+
+/* 행 내 차시 칩 */
+.crs-chip-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.crs-chip {
+  font-family: inherit; font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink2);
+  cursor: pointer; transition: border-color .12s, background .12s, color .12s;
+  white-space: nowrap;
+}
+.crs-chip:hover { border-color: var(--pri); background: var(--pri-soft); color: var(--pri-deep); }
+.crs-chip.active { background: var(--pri); border-color: var(--pri); color: #fff; }
+
 </style>
 </head>
-<body><main id="app">
-<header class="sign"><div><h1>발송 주소 검사기</h1><p id="ver"></p></div></header>
+<body>
 
-<div class="in">
-<div class="hd"><h2><label for="in">우편번호와 주소</label></h2><button id="pick">엑셀 파일 열기</button><input type="file" id="xf" accept=".xlsx,.xlsm,.csv,.txt,.xls" hidden></div>
-<textarea id="in" spellcheck="false" placeholder="엑셀에서 우편번호 열과 주소 열을 복사해 붙여넣거나, 엑셀 파일을 여기에 끌어다 놓으세요&#10;학교명이나 건물명만 넣어도 주소와 우편번호를 찾습니다"></textarea>
-<div id="dbrow"><label for="dbf"><b>건물DB 파일</b></label><input type="file" id="dbf" accept=".zip,.txt" multiple><span id="dbs" class="sub"></span></div>
-<div class="acts"><button class="main" id="run">검사하기</button><button id="sample">예시로 해보기</button><button id="clear">모두 지우기</button></div>
-<progress id="bar" max="1" value="0" aria-label="검사 진행" hidden></progress><div id="msg" class="msg" role="status"></div>
-<div id="mapbox" hidden><details id="mapd"><summary>열 바꾸기</summary>
-<div class="map">
-<label>우편번호<select id="c_zip"></select></label>
-<label>주소<select id="c_addr"></select></label>
-<label>상세주소<select id="c_det"></select></label>
-<label>첫 줄<select id="c_head"><option value="1">제목 줄</option><option value="0">데이터</option></select></label>
-</div></details></div>
+
+<div class="app">
+  <div class="header">
+    <div class="title-block">
+      <a class="title-text" href="https://t-scream.i-scream.co.kr/master/manage/alliance/view.do?alliSeqNo=463" target="_blank" rel="noopener">학교맞춤 <span>예산견적 문의</span></a>
+      <div class="title-sub">학교 단체 상담용</div>
+    </div>
+  </div>
+
+  <div class="kpi-bar">
+    <div class="kpi-cell">
+      <div class="kpi-cell-label">예산 총액</div>
+      <div class="kpi-cell-body">
+        <div class="kpi-cell-value"><input type="text" inputmode="numeric" placeholder="2,300,000" value="" data-action="budget"></div>
+        <span class="kpi-cell-suffix">원</span>
+      </div>
+      <div class="kpi-cell-meta">예산을 입력하세요</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-cell-label">총 인원</div>
+      <div class="kpi-cell-body">
+        <div class="kpi-cell-value"><input type="text" inputmode="numeric" placeholder="48" value="" data-action="headcount"></div>
+        <span class="kpi-cell-suffix">명</span>
+      </div>
+      <div class="kpi-cell-meta">인원을 입력하세요</div>
+    </div>
+    <div class="kpi-cell kpi-result" id="kpiPayCell">
+      <div class="kpi-cell-label">결제 합계</div>
+      <div class="kpi-cell-body">
+        <div class="kpi-cell-value" id="kpiPay">—</div>
+        <span class="kpi-cell-suffix">원</span>
+      </div>
+      <div class="kpi-cell-meta" id="kpiPayMeta">항목 추가 후 표시</div>
+    </div>
+    <div class="kpi-cell kpi-highlight" id="kpiMarginCell">
+      <div class="kpi-cell-label">마진 합계</div>
+      <div class="kpi-cell-body">
+        <div class="kpi-cell-value" id="kpiMargin">—</div>
+        <span class="kpi-cell-suffix">원</span>
+      </div>
+      <div class="kpi-cell-meta" id="kpiMarginMeta">항목 추가 후 표시</div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-head">
+      <div class="table-card-title">견적 항목</div>
+      <div class="add-buttons">
+        <button class="add-btn primary" id="memToggleBtn" data-action="toggle-membership-drop">+ 회원권</button>
+        <button class="add-btn primary" id="pkgToggleBtn" data-action="toggle-package-drop">+ 패키지</button>
+        <button class="add-btn" id="crsToggleBtn" data-action="toggle-course-drop">+ 단체연수</button>
+        <span class="add-btn-divider"></span>
+        <button class="add-btn gift" data-action="gift-add">+ 사은품</button>
+      </div>
+    </div>
+    <div class="pkg-drop" id="memDrop">
+      <div class="pkg-drop-label">추가할 회원권을 선택하세요</div>
+      <div class="pkg-chip-list" id="memChipList"></div>
+    </div>
+    <div class="pkg-drop" id="pkgDrop">
+      <div class="pkg-drop-label">추가할 패키지를 선택하세요</div>
+      <div class="pkg-chip-list" id="pkgChipList"></div>
+    </div>
+    <div class="pkg-drop" id="crsDrop">
+      <div class="pkg-drop-label">추가할 차시를 선택하세요</div>
+      <div class="pkg-chip-list" id="crsChipList"></div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="q-table" id="mainTable"></table>
+    </div>
+    <div class="insight-bar" id="insightBar"></div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="bottom-card">
+      <div class="bottom-card-title">예산 맞추기 도움</div>
+      <div id="tips"></div>
+    </div>
+  </div>
 </div>
 
-<section id="resbox" aria-label="검사 결과" hidden>
-<div class="tabs" id="tabs"></div>
-<div class="tools"><select id="why" aria-label="사유로 거르기"></select><button id="copyBad">오류·확인 건만 복사</button><button id="copyAll">전체 판정 복사</button><button id="save">엑셀로 받기</button></div>
-<div class="wrap"><table><thead><tr><th>봤음</th><th>행</th><th>판정</th><th>사유</th><th>입력한 주소와 자료상 주소</th></tr></thead><tbody id="tb"></tbody></table></div>
-<p id="empty" class="sub" hidden>여기에 해당하는 주소가 없습니다.</p>
-</section>
-</main>
 <script>
-"use strict";
-const $=id=>document.getElementById(id);
-const SIDO=[["서울",/^서울/,1,9],["부산",/^부산/,46,49],["대구",/^대구/,41,43],["인천",/^인천/,21,23],["대전",/^대전/,34,35],["울산",/^울산/,44,45],["세종",/^세종/,30,30],["경기",/^경기/,10,20],["강원",/^강원/,24,26],["충북",/^(충북|충청북도)/,27,29],["충남",/^(충남|충청남도)/,31,33],["전북",/^(전북|전라북도)/,54,56],["전남·광주",/^전남\s*광주/,57,62],["전남",/^(전남|전라남도)/,57,60],["광주",/^광주(광역시|\s)/,61,62],["경북",/^(경북|경상북도)/,36,40],["경남",/^(경남|경상남도)/,50,53],["제주",/^제주/,63,63]];
-const ROAD=/([가-힣A-Za-z0-9·.]*(?:대로|로|길))\s*(?:지하\s*)?(\d+(?:-\d+)?)(?!-?\d|번?[가-힣]?길|호|층|학년|차|단지|동(?![가-힣])|반(?![가-힣])|가(?![가-힣]))/;
-const ROADONLY=/(?:^|\s)([가-힣A-Za-z0-9·.]+(?:대로|로|길))(?=\s|$|\(|,)/;
-const JIBUN=/(?:^|\s)[가-힣]+\d*(?:동|리|가)\s*(?:산\s*)?\d+(?:-\d+)?(?:번지)?(?!-?\d|호|층|학년|단지|동(?![가-힣])|반(?![가-힣])|가(?![가-힣]))/;
-const SCHOOL=/(초등학교|중학교|고등학교|대학교|학교|유치원|어린이집|초교)(?!\s*(앞|옆|뒤|맞은편|건너))/;
-const SHORT=/(?:^|[\s(,])([가-힣]{2,}(?:초|중|고))(?=$|[\s),]|\d)/;
-const NOTSCHOOL=/(부재중|공사중|사용중|수업중|근무중|통화중|창고|최고|광고|경고|보고|주고|놓고|두고|말고)$/;
-const APT=/(아파트|APT|에이피티|오피스텔|빌라|연립|맨션|멘션|다세대|주공|자이(?!너)|래미안|푸르지오|힐스테이트|캐슬|더샵|아이파크|편한세상|센트레빌|꿈에그린|포레나|위브|데시앙|베르디움|써밋|스위첸|하늘채|휴먼시아|LH|SK\s*(뷰|VIEW)|비발디|우미린|S클래스|리슈빌|어울림|엘크루|코아루|해모로|스타힐스|유보라|\d+단지)/i;
-const BIGAPT=/(아파트|APT|주공|\d+단지)/i;
-const SHOP=/(상가|학원|빌딩|타워|플라자|프라자|스퀘어|쇼핑|백화점|마트|시장|지식산업센터)/;
-const ORG=/(교육청|교육지원청|연수원|교육원|시청|구청|군청|도청|주민센터|행정복지센터|도서관|진흥원|연구원|공단|공사(?!중))/;
-const squash=s=>String(s??"").replace(/[​﻿]/g,"").replace(/\s+/g," ").trim();
-
-const PLACE=/(관리사무소|관리실|경비실|관리동|노인정|경로당|회관|부동산|약국|의원|병원|치과|학원|교습소|공부방|교회|성당|미용실|편의점|카페|식당|마트|은행|센터|어린이집|유치원|도서관|우체국|파출소|지구대|소방서|농협|주유소)/;
-// 괄호 속 법정동·지번과 전화번호는 동·호수 판단에서 뺌
-const cleanTail=t=>t.replace(/\(([^)]*)\)/g,(_,c)=>" ("+c.replace(/[가-힣]+\d*(동|리|가)\s*(산\s*)?\d+(-\d+)?(?!\s*호|\d)(번지)?/g," ")+") ").replace(/0\d{1,2}[-\s.]\d{3,4}[-\s.]\d{4}|01\d{8,9}/g," ");
-function check(zip,addr,det,useZip){
-  const R=[],add=(lv,t)=>R.push([lv,t]);
-  zip=squash(zip);addr=squash(addr);det=squash(det);
-  if(/^([-.·,_/]+|없음|없슴|x|0)$/i.test(det))det="";
-  const pre=addr.match(/^[(\[]?\s*우?\s*[)\]]?\s*[(\[]?(\d{5})[)\]]?\s+(?=[가-힣])/);
-  if(pre){addr=addr.slice(pre[0].length);if(!zip)zip=pre[1]}
-  if(!addr&&!det){add("오류","주소 없음");return{v:"오류",r:R,t:"-"}}
-  if(det&&addr&&det.length>8&&det.startsWith(addr)){addr=det;det=""}
-  const full=squash(addr+" "+det);
-  let m=full.match(ROAD),tail,base=true;
-  if(!m)m=full.match(JIBUN);
-  if(m)tail=cleanTail(full.slice(m.index+m[0].length));
-  else{
-    base=false;const o=full.match(ROADONLY);
-    tail=o?full.slice(o.index+o[0].length):full;
-    add("오류",o?"건물번호 누락":"도로명·지번 없음");
-  }
-  // 시도 / 시군구
-  const sd=SIDO.find(s=>s[1].test(addr));
-  if(!sd)add("확인","시·도 누락");
-  else if(sd[0]!=="세종"&&!/[가-힣]+(시|군|구)(?=\s|$)/.test(addr.replace(/^\S+/,"")))add("확인","시·군·구 누락");
-  // 우편번호
-  const d=zip.replace(/\D/g,"");
-  if(!zip){if(useZip)add("확인","우편번호 없음")}
-  else if(/^\d{3}-?\d{3}$/.test(zip))add("오류","옛 6자리 우편번호");
-  else if(/^\d{4}$/.test(zip)&&(!sd||sd[0]==="서울"))add("확인","우편번호 앞자리 0 누락");
-  else if(!/^\d{5}$/.test(zip))add("오류","우편번호 자릿수 오류");
-  else if(sd&&!/^광주시/.test(addr)){const p=+d.slice(0,2);if(p<sd[2]||p>sd[3])add("확인","우편번호와 시·도 불일치")}
-  // 상세
-  const ho=/(?:^|[^\d])[A-Za-z가-하]?-?\d+\s*호(?!선|점|관|기)/.test(tail);
-  const dong=!!typedDong(tail)[0];
-  const pair=/(?<!\d)(\d{1,4}|[A-Za-z])\s*[-/,_ ]\s*\d{3,4}(?![\d])/.test(tail)||/\d+\s?동\s*[A-Za-z]?-?\d{2,4}(?!\d)/.test(tail);
-  const bare=/(?<![\d-])[A-Za-z]?\d{2,4}(?![\d-]|\s*(동|층|학년|반|단지|차))/.test(tail.replace(/\d+\s?동(?![가-힣])/g," "));
-  const floor=/(\d+|[Bb]\d|지하|옥)\s*층|지하\s*\d+|[Bb]\d+/.test(tail);
-  const hasHo=ho||pair||bare;
-  const sh=tail.match(SHORT);
-  const school=SCHOOL.test(tail)||!!(sh&&!NOTSCHOOL.test(sh[1]));
-  const cls=/\d\s*학년|\d+\s*반(?![가-힣])/.test(tail);
-  const room=/(교무|행정|교장|교감|보건|연구|과학|돌봄|특수|상담|급식|전담|방송|전산|컴퓨터|체육|음악|미술|영어|회의|도서)\S*실|교무|행정실/.test(tail);
-  let t;
-  if(school){
-    t="학교";
-  }else if(cls||/교무실|행정실|교장실|교감실|보건실/.test(tail)){
-    t="학교";add("오류","학교명 누락");
-  }else if(/상가/.test(tail)||(SHOP.test(tail)&&!APT.test(tail))){
-    t="상가·건물";if(!hasHo&&!floor)add("확인","상가·건물: 층·호수 누락");
-  }else if(APT.test(tail)){
-    t="공동주택";
-    if(!hasHo)add("오류",dong?"공동주택: 호수 누락":"공동주택: 동·호수 누락");
-    else if(BIGAPT.test(tail)&&!dong&&!pair)add("확인","아파트: 동 누락");
-  }else if(ORG.test(tail)){
-    t="기관";
-  }else if(/단독|주택|전원|농가/.test(tail))t="주택";
-  else if(dong&&!hasHo&&!floor){t="공동주택";add("오류","공동주택: 호수 누락")}
-  else if(hasHo||floor)t="동·호수 있음";
-  else{
-    t="구분 안 됨";
-    const rest=squash(tail.replace(/\([^)]*\)/g," ").replace(/[(),.]/g," "));
-    if(base&&/[가-힣]+(과|팀|본부|사업부|국)$/.test(rest))t="기관";
-    else if(base)add("확인",rest?"동·호수·층 없음 (건물명만 있음)":"상세주소 없음 (단독주택이면 정상)");
-  }
-  if(/사서함/.test(full))add("확인","사서함 주소");
-  if(/�|\?\?|[ㄱ-ㅎㅏ-ㅣ]/.test(full))add("확인","깨진 글자·특수문자");
-  return{v:R.some(x=>x[0]==="오류")?"오류":R.length?"확인":"정상",r:R,t,ho:hasHo,fl:floor};
-}
-
-function parse(s){ // 엑셀 복사 형식(탭 구분, 따옴표 셀) 처리
-  const rows=[];let row=[],c="",q=false,start=true;
-  s=s.replace(/\r\n?/g,"\n");
-  for(let i=0;i<s.length;i++){const ch=s[i];
-    if(q){if(ch==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=ch;continue}
-    if(ch==='"'&&start){const e=s.slice(i+1).search(/"(?=\t|\n|$)/);if(e>=0){q=true;start=false;continue}}
-    if(ch==="\t"){row.push(c);c="";start=true}
-    else if(ch==="\n"){row.push(c);rows.push(row);row=[];c="";start=true}
-    else{c+=ch;start=false}
-  }
-  row.push(c);rows.push(row);
-  while(rows.length&&rows[rows.length-1].every(x=>!x.trim()))rows.pop();
-  return rows;
-}
-function detect(rows){
-  const n=Math.max(...rows.map(r=>r.length)),h=Array.from({length:n},(_,i)=>squash(rows[0][i]).replace(/\s/g,""));
-  const head=h.some(x=>x.length<20&&/(주소|우편번호|배송지|성명|이름|수령인)/.test(x))&&!h.some(x=>ROAD.test(x));
-  const M={zip:-1,addr:-1,det:-1,name:-1,head};
-  const body=rows.slice(head?1:0,200+(head?1:0));
-  const rate=(i,f)=>{const v=body.map(r=>squash(r[i])).filter(Boolean);return v.length?v.filter(f).length/v.length:0};
-  if(head){
-    M.zip=h.findIndex(x=>/우편|zip/i.test(x));
-    M.det=h.findIndex(x=>/상세|나머지/.test(x)&&!/우편/.test(x));
-    const A=h.map((x,i)=>/주소|배송지/.test(x)&&!/상세|나머지|우편|메일|IP/i.test(x)?i:-1).filter(i=>i>=0);
-    if(A.length)M.addr=A[0];
-    if(M.det<0&&A.length>1&&/2$/.test(h[A[1]]))M.det=A[1];
-    if(M.addr<0&&M.det>=0){M.addr=M.det;M.det=-1}
-    M.name=h.findIndex(x=>/이름|성명|수령|수취|받는|수강생|회원명/.test(x)&&!/주소|전화|연락|휴대|핸드폰|우편|번호/.test(x));
-  }
-  if(M.addr<0){let best=0.3;for(let i=0;i<n;i++){const s=rate(i,v=>ROAD.test(v)||JIBUN.test(v)||SIDO.some(q=>q[1].test(v)&&v.length>6));if(s>best){best=s;M.addr=i}}}
-  if(M.zip<0&&!head)for(let i=0;i<n;i++)if(i!==M.addr&&rate(i,v=>/^\d{4,6}$|^\d{3}-\d{3}$/.test(v))>.7){M.zip=i;break}
-  if(!head&&M.addr>=0&&M.addr+1<n&&M.addr+1!==M.zip){const i=M.addr+1;
-    if(rate(i,v=>/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(v))<.3&&rate(i,v=>/\d\s*(동|호|층|학년|반)|학교|\d-\d/.test(v))>.3)M.det=i}
-  if(M.name<0&&!head)for(let i=0;i<n;i++)if(i!==M.addr&&i!==M.det&&rate(i,v=>/^[가-힣]{2,4}$/.test(v))>.7){M.name=i;break}
-  if(M.addr<0&&!head&&n<=2){const i=[...Array(n).keys()].find(i=>i!==M.zip&&rate(i,v=>/[가-힣]{2}/.test(v))>.5);if(i!==undefined)M.addr=i}
-  return{M,n,h};
-}
-
-// ───────── 건물DB 대조 ─────────
-const FILES={"서울":"seoul","부산":"busan","대구":"daegu","인천":"incheon","J":"jeonnamgwangju","대전":"daejeon","울산":"ulsan","세종":"sejong","경기":"gyunggi","강원":"gangwon","충북":"chungbuk","충남":"chungnam","전북":"jeonbuk","경북":"gyeongbuk","경남":"gyeongnam","제주":"jeju"};
-const OLDGU={"인천":{"중구":["제물포구","영종구"],"동구":["제물포구"],"서구":["서해구","검단구"]}};
-const grp=s=>{const x=SIDO.find(q=>q[1].test(s+" "));return x?(/전남|광주/.test(x[0])?"J":x[0]):""};
-const nrm=s=>s.replace(/[\s.·,()]/g,"");
-const KR=new TextDecoder("euc-kr");
-let SRC=null,ROADS=null,SRCNAME="";
-
-async function zipInto(f,S){
-    const tail=new DataView(await f.slice(Math.max(0,f.size-66000)).arrayBuffer());
-    let e=tail.byteLength-22;while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;
-    if(e<0)throw Error("압축 파일을 읽지 못했습니다. 내려받은 zip 파일이 맞는지 확인해 주십시오.");
-    const n=tail.getUint16(e+10,true),cs=tail.getUint32(e+12,true),co=tail.getUint32(e+16,true);
-    const d=new DataView(await f.slice(co,co+cs).arrayBuffer());let p=0;
-    for(let i=0;i<n;i++){
-      const meth=d.getUint16(p+10,true),c=d.getUint32(p+20,true),u=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),kl=d.getUint16(p+32,true),off=d.getUint32(p+42,true);
-      const name=new TextDecoder("latin1").decode(new Uint8Array(d.buffer,d.byteOffset+p+46,nl)).split("/").pop().toLowerCase();
-      S[name]={size:u,stream:async()=>{const h=new DataView(await f.slice(off,off+30).arrayBuffer()),s=off+30+h.getUint16(26,true)+h.getUint16(28,true);
-        const b=f.slice(s,s+c).stream();return meth===0?b:b.pipeThrough(new DecompressionStream("deflate-raw"))}};
-      p+=46+nl+xl+kl;
-    }
-}
-async function openSources(files){
-  const S={};
-  for(const f of files){
-    if(/\.txt$/i.test(f.name)){S[f.name.toLowerCase()]={size:f.size,stream:()=>f.stream()};continue}
-    await zipInto(f,S);
-  }
-  if(!S["road_code_total.txt"]||!Object.keys(S).some(k=>/^build_(?!mod)/.test(k)))throw Error("건물DB 전체분 파일이 아닙니다. 이름이 '건물DB_전체분'인 파일을 골라 주십시오.");
-  return S;
-}
-// 웹사이트에 함께 올린 건물DB(data 폴더)를 자동으로 사용
-const BASE=location.pathname.replace(/[^/]*\.html?$/,"").replace(/\/?$/,"/")+"data/";
-async function openSite(){
-  if(!/^https?:$/.test(location.protocol))return;
-  try{
-    const q=await fetch(BASE+"info.json",{cache:"no-cache"});if(!q.ok)return;const I=await q.json(),S={};
-    for(const[n,u]of Object.entries(I.files)){let B=null;
-      S[n+".txt"]={size:u,stream:async()=>{
-        if(!B){const a=await fetch(`${BASE}${n}.bin?v=${I.month}`);if(!a.ok)throw Error("건물DB를 불러오지 못했습니다. 잠시 후 다시 해 주십시오.");B=await a.blob()}
-        return B.stream().pipeThrough(new DecompressionStream("gzip"))}}}
-    if(SRC)return;SRC=S;$("dbrow").hidden=true;$("ver").textContent=`건물DB ${I.month.slice(0,4)}년 ${+I.month.slice(4)}월 기준`;
-  }catch(e){}
-}
-let lastYield=0;
-async function scan(src,onLine,tick){
-  const rd=(await src.stream()).getReader();let rest=null;
-  for(;;){
-    const{done:fin,value}=await rd.read();if(fin)break;
-    let b=value;if(rest&&rest.length){b=new Uint8Array(rest.length+value.length);b.set(rest);b.set(value,rest.length)}
-    let p=0,e;while((e=b.indexOf(10,p))>=0){if(e>p)onLine(b,p,e);p=e+1}
-    rest=b.slice(p);tick(value.length);
-    if(performance.now()-lastYield>120){await new Promise(r=>setTimeout(r));lastYield=performance.now()}
-  }
-  if(rest&&rest.length)onLine(rest,0,rest.length);
-}
-const dec=(b,p,e)=>KR.decode(b.subarray(p,b[e-1]===13?e-1:e)).split("|");
-async function loadRoads(tick){
-  const R={byName:new Map(),byG:{},code:new Map()};
-  await scan(SRC["road_code_total.txt"],(b,p,e)=>{const f=dec(b,p,e);if(f.length<13||f[12]!=="0")return;
-    const c=+(f[0]+f[1]);if(R.code.has(c))return;
-    const o={c,name:f[2],k:nrm(f[2]),sido:f[5],sgg:f[6],g:grp(f[5])};R.code.set(c,o);
-    (R.byName.get(o.k)||R.byName.set(o.k,[]).get(o.k)).push(o);(R.byG[o.g]=R.byG[o.g]||[]).push(o)},tick);
-  return R;
-}
-function dist(a,b,max){
-  if(Math.abs(a.length-b.length)>max)return 9;let P=Array.from({length:b.length+1},(_,i)=>i);
-  for(let i=1;i<=a.length;i++){const Q=[i];let lo=i;for(let j=1;j<=b.length;j++){Q[j]=Math.min(P[j]+1,Q[j-1]+1,P[j-1]+(a[i-1]===b[j-1]?0:1));if(Q[j]<lo)lo=Q[j]}if(lo>max)return 9;P=Q}
-  return P[b.length];
-}
-// 주소 앞부분의 시군구와 자료의 시군구 비교: 2 일치, 1 일부만 적힘, 0 다름
-function sggScore(sgg,head,g){
-  if(!sgg)return 2;
-  const T=head.split(" ").filter(Boolean),same=(t,p)=>t===p||(p.length>2&&t===p.slice(0,-1)),P=sgg.split(" ");
-  const jo=T.join("");if(P.every(p=>T.some(t=>same(t,p)))||jo.includes(P.join("")))return 2;
-  for(const t of T)if((OLDGU[g]||{})[t]?.includes(sgg))return 2;
-  if(P.length>1&&T.some(t=>same(t,P[0]))&&!T.some(t=>/[가-힣]구$/.test(t)&&t!==P[1]))return 1;
-  return 0;
-}
-function locate(x){
-  let a=squash(x.addr).replace(/^[(\[]?\s*우?\s*[)\]]?\s*[(\[]?\d{5}[)\]]?\s+(?=[가-힣])/,"");
-  const full=squash(a+" "+x.det),sd=SIDO.find(s=>s[1].test(full)),L={full,g:sd?grp(full):""};
-  const strip=h=>squash(sd?h.replace(/^(서울|부산|대구|인천|대전|울산|세종|경기|강원|충청?[북남]도?|충청[남북]도|전라[남북]도|경상[남북]도|전북|전남(광주)?|광주|경북|경남|제주)(통합특별시|특별자치시|특별자치도|특별시|광역시|도|시)?(?=\s)/,""):h);
-  let m=full.match(ROAD);
-  if(m){
-    let name=m[1],head=full.slice(0,m.index);
-    if(/^\d+번?[가-힣]?길$/.test(name)||/^번?길$/.test(name)){const q=head.trim().match(/(\S+)$/);if(q){name=q[1]+name;head=head.trim().slice(0,-q[1].length)}}
-    const n=m[2].split("-");
-    return Object.assign(L,{kind:"road",name:nrm(name),raw:name,m:+n[0],s:+(n[1]||0),head:strip(head),tail:full.slice(m.index+m[0].length)});
-  }
-  m=full.match(/(?:^|\s)([가-힣]+\d*(?:동|리|가))\s*(산\s*)?(\d+)(?:-(\d+))?/);
-  if(m&&JIBUN.test(full))return Object.assign(L,{kind:"jibun",emd:m[1],san:m[2]?"1":"0",bon:+m[3],bu:+(m[4]||0),head:strip(full.slice(0,m.index)),tail:full.slice(m.index+m[0].length)});
-  return L;
-}
-const emdKey=s=>/\d+가$/.test(s)?s:s.replace(/제?\d+(?=동$)/,"");
-async function crossCheck(list,tick){
-  const A=list.map(x=>({x,L:locate(x)})),codes=new Set(),jb=new Map(),need=new Set();
-  for(const q of A){const L=q.L;
-    if(L.kind==="road"){
-      let C=(ROADS.byName.get(L.name)||[]).filter(r=>!L.g||r.g===L.g);
-      if(!C.length){const pool=L.g?ROADS.byG[L.g]||[]:[];C=pool.filter(r=>r.k.length>2&&L.name.endsWith(r.k)&&sggScore(r.sgg,L.head+" "+L.name.slice(0,-r.k.length),L.g)>0);
-        if(C.length){const l=Math.max(...C.map(r=>r.k.length));C=C.filter(r=>r.k.length===l);L.head+=" "+L.name.slice(0,-l)}}
-      if(C.length){const s=C.map(r=>sggScore(r.sgg,L.head,L.g)),b=Math.max(...s);q.score=b;q.C=C.filter((_,i)=>s[i]===b)}
-      else{q.C=[];const dg=s=>s.replace(/\D/g,""),mx=L.name.length>4?2:1;let pool=L.g?ROADS.byG[L.g]||[]:[];
-        const near=pool.filter(r=>sggScore(r.sgg,L.head,L.g)>0);if(near.length)pool=near;
-        q.S=pool.map(r=>[dist(L.name,r.k,mx),r]).filter(z=>z[0]<=mx&&(dg(z[1].k)===dg(L.name)||z[0]===1&&dg(z[1].k).length!==dg(L.name).length)).sort((u,v)=>u[0]-v[0]).slice(0,8).map(z=>z[1])}
-      for(const r of[...q.C,...(q.S||[])]){codes.add(r.c);need.add(r.g)}
-    }else if(L.kind==="jibun"){const k=L.bon*10000+L.bu;(jb.get(k)||jb.set(k,new Set()).get(k)).add(emdKey(L.emd));if(L.g)need.add(L.g);else Object.keys(FILES).forEach(g=>need.add(g))}
-  }
-  const J=[],B=new Map(),pick=p=>[...need].map(g=>SRC[p+FILES[g]+".txt"]).filter(Boolean);
-  const num=(b,p)=>{let v=0;while(b[p]>47&&b[p]<58)v=v*10+b[p++]-48;return v};
-  const hit=(b,p,e)=>{let j=p,n=0;while(n<6)if(b[j++]===124)n++;const u=num(b,j);while(b[j++]!==124);const k=jb.get(u*10000+num(b,j));if(!k)return null;
-    const f=dec(b,p,e);return k.has(f[3])||k.has(f[4])||(f.length>20&&k.has(emdKey(f[18])))?f:null};
-  if(jb.size)for(const s of pick("jibun_"))await scan(s,(b,p,e)=>{const f=hit(b,p,e);if(f){J.push({f,c:+f[8],m:+f[10],s:+f[11]});codes.add(+f[8])}},tick);
-  const seen=f=>{const c=+f[8];(B.get(c)||B.set(c,[]).get(c)).push({c,m:+f[11],s:+f[12],sido:f[1],sgg:f[2],emd:f[3],ri:f[4],road:f[9],ug:f[10],n1:f[13],dong:f[14],n2:f[25],zip:f[27]||f[19],apt:f[26]==="1",sub:f[28]==="1",f})};
-  for(const s of pick("build_"))await scan(s,(b,p,e)=>{
-    let j=p,n=0;while(n<8)if(b[j++]===124)n++;
-    if(codes.has(num(b,j)))seen(dec(b,p,e));
-    else if(jb.size){const f=hit(b,p,e);if(f)seen(f)}
-  },tick);
-  const all=jb.size?[...B.values()].flat():[];
-  for(const q of A){judge(q,B,J,all);q.x.L=q.L}
-  // 없는 동: 같은 우편번호 안에서 그 동이 있는 단지를 찾아 제안
-  const W=A.filter(q=>q.x.lost);if(!W.length)return;
-  const zs=new Set(W.map(q=>+q.x.lost.zip)),gs=new Set(W.map(q=>q.x.lost.g)),F=[];
-  for(const g of gs){const s=SRC["build_"+FILES[g]+".txt"];if(s)await scan(s,(b,p,e)=>{
-    let j=e-1,n=0;while(j>p&&n<3)if(b[j--]===124)n++;while(j>p&&b[j-1]!==124)j--;
-    if(zs.has(num(b,j)))F.push(dec(b,p,e))},()=>{})}
-  for(const{x}of W){const o=x.lost,H=new Map();
-    for(const f of F)if(f[26]==="1"&&f[27]===o.zip&&dongId(f[14])===o.td){const nm=f[25]||f[13];
-      H.set(f[9]+f[11]+"-"+f[12],[nk(nm).slice(0,2)===nk(o.nm).slice(0,2)?0:1,squash([f[1],f[2],/(읍|면)$/.test(f[3])?f[3]:"",f[9],f[11]+(f[12]!=="0"?"-"+f[12]:""),`(${nm})`,o.td+"동"].join(" "))])}
-    const S=[...H.values()].sort((a,b)=>a[0]-b[0]),T=S.some(a=>!a[0])?S.filter(a=>!a[0]):S;
-    if(T.length)x.std="혹시: "+T.slice(0,2).map(a=>a[1]).join(" / ")}
-}
-// ───────── 이름(학교명·건물명)으로 주소 찾기 ─────────
-let NAMES=null;
-const nk=t=>t.replace(/[\s·.,()\-]/g,"").toLowerCase();
-const full=t=>t.replace(/([가-힣]{2,})초$/,"$1초등학교").replace(/([가-힣]{2,})중$/,"$1중학교").replace(/([가-힣]{2,})고$/,"$1고등학교").replace(/여중학교$/,"여자중학교").replace(/여고등학교$/,"여자고등학교");
-async function loadNames(){
-  const N={list:[],map:new Map(),area:new Set()};
-  for(const r of ROADS.code.values())for(const p of r.sgg.split(" "))if(p){N.area.add(p);if(p.length>2)N.area.add(p.slice(0,-1))}
-  await scan(SRC["names.txt"],(b,p,e)=>{const f=dec(b,p,e),r=ROADS.code.get(+f[1]);if(!r)return;
-    const o={k:nk(f[0]),name:f[0],r,no:f[2],zip:f[3],emd:f[4]||"",ug:f[5]==="1"};N.list.push(o);(N.map.get(o.k)||N.map.set(o.k,[]).get(o.k)).push(o)},()=>{});
-  return N;
-}
-const SIDOWORD=/^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청?[북남]|충청[남북]|전라?[북남]|전라[남북]|경상?[북남]|경상[남북]|전남광주|제주)(통합특별시|특별자치시|특별자치도|특별시|광역시|도|시)?$/;
-const isArea=t=>SIDOWORD.test(t)||NAMES.area.has(t)||/^[가-힣]{1,4}\d?(읍|면|동|리)$/.test(t);
-function inArea(o,T){
-  const P=[...o.r.sgg.split(" "),o.emd];
-  return T.every(t=>{const g=SIDOWORD.test(t)&&grp(t);
-    return g&&g===o.r.g||P.some(p=>p&&(p===t||p.length>2&&p.slice(0,-1)===t||emdKey(p)===emdKey(t)))})
-}
-function findByName(text,exact){
-  const T=squash(text.replace(/[(),]/g," ")).split(" ").filter(t=>t&&!/^\d+(-\d+)*(학년|반|동|호|층|호실)?$|^(교무실|행정실|교장실|보건실|연구실|특수학급|선생님)$/.test(t)).slice(0,9),n=T.length,part=[];
-  for(let len=n;len>0;len--)for(let i=0;i+len<=n;i++){ // 긴 이름부터, 앞쪽 낱말은 지역으로 봄
-    const q=nk(T.slice(i,i+len).join("")),A=T.slice(0,i);if(q.length<2||T.slice(i,i+len).every(isArea))continue;
-    for(const k of new Set([q,nk(full(q))])){const H=(NAMES.map.get(k)||[]).filter(o=>inArea(o,A));if(H.length)return H}
-    part.push([q,A]);
-  }
-  if(exact)return[];
-  for(const[q,A]of part){if(q.length<3)continue;const k=nk(full(q));
-    const H=NAMES.list.filter(o=>(o.k.includes(k)||k!==q&&o.k.includes(q))&&inArea(o,A));
-    if(H.length)return H.sort((a,b)=>b.k.startsWith(q)-a.k.startsWith(q)||a.k.length-b.k.length)}
-  return[];
-}
-const nameAddr=o=>squash([o.r.sido,o.r.sgg,/(읍|면)$/.test(o.emd)?o.emd:"",o.r.name,(o.ug?"지하 ":"")+o.no,`(${o.name})`].join(" "));
-async function lookupNames(list){
-  const Q=list.filter(x=>x.r.some(y=>y[1]==="도로명·지번 없음")),NEED=/^(건물번호 누락|자료에 없는 도로명|자료에 없는 건물번호|자료에 없는 지번|시·군·구와 도로명이 맞지 않음)$/;
-  const P=list.filter(x=>!x.std&&x.L&&x.r.some(y=>NEED.test(y[1])));
-  if(!(Q.length+P.length)||!SRC["names.txt"])return 0;
-  if(!NAMES)NAMES=await loadNames();
-  // 주소는 틀렸지만 학교명·건물명이 적혀 있으면 그 이름으로 맞는 주소를 제안
-  for(const x of P){
-    const L=x.L,g=L.kind?(L.full.split(" ")[0]+" "+L.head+" "+L.tail):L.full,road=L.kind==="road"?L.name:nrm((L.full.match(ROADONLY)||[])[1]||"");
-    let H=findByName(g.split(" ").filter((t,i,a)=>!/(대로|로|길)$/.test(t)&&a.indexOf(t)===i).join(" "),true);
-    const same=H.filter(o=>o.r.k===road);if(same.length)H=same;if(!H.length||H.length>3)continue;
-    x.std="혹시: "+H.slice(0,2).map(o=>nameAddr(o)+" "+o.zip).join(" / ");
-    if(H.length===1)x.r.forEach(y=>{if(/우편번호/.test(y[1]))y[2]=`자료상 ${H[0].zip}`});
-    // 같은 도로에 그 이름의 건물이 하나뿐이면 어디인지 분명하므로 오류가 아니라 확인
-    if(H.length===1&&same.length)x.fz=H[0].zip;
-    if(H.length===1&&same.length)for(const y of x.r)if(/^건물번호 누락$|우편번호/.test(y[1]))y[0]="확인";
-    x.v=x.r.some(y=>y[0]==="오류")?"오류":"확인";
-  }
-  const memo=new Map();let hit=0;
-  for(const x of Q){
-    const t=squash(x.addr+" "+x.det);if(!memo.has(t))memo.set(t,findByName(t));
-    let H=memo.get(t);const y=x.r.find(y=>y[1]==="도로명·지번 없음");
-    if(!H.length){y[2]="이름으로도 찾지 못함";continue}
-    const z=H.filter(o=>o.zip===x.zip);if(z.length)H=z;
-    hit++;x.fz=H.length===1?H[0].zip:"";x.cand=H.slice(0,20).map(o=>[o.zip,nameAddr(o)]);x.std=x.cand.slice(0,3).map(c=>c[1]+" "+c[0]).join(" / ");
-    x.r=x.r.filter(y=>!/도로명·지번 없음|시·도 누락|시·군·구 누락|우편번호 없음|상세주소 없음|건물명만|층·호수 누락|부서 누락/.test(y[1]));
-    x.r.unshift(["확인","이름으로 찾은 주소",H.length===1?"1곳":`${H.length.toLocaleString()}곳${H.length>20?" 중 20곳 표시, 지역을 함께 적으면 좁혀집니다":""}`]);
-    x.v=x.r.some(y=>y[0]==="오류")?"오류":"확인";
-    if(performance.now()-lastYield>120){await new Promise(r=>setTimeout(r));lastYield=performance.now()}
-  }
-  return hit;
-}
-const HAN={"에이":"A","비":"B","씨":"C","시":"C","디":"D","이":"E","에프":"F","지":"G","에이치":"H"};
-function dongId(s){const m=squash(s).replace(/\s/g,"").match(/^(?:주건축물|주)?제?(\d{1,4}|[A-Za-z]|[가나다라마바사아자차카타파하]|에이치|에이|에프|비|씨|디|이|지)(?:동|$)/);if(!m)return"";const t=m[1];return HAN[t]&&t!=="시"&&t!=="이"||/^에/.test(t)?HAN[t]:t==="이"?"E":/^\d/.test(t)?String(+t):t.toUpperCase()}
-function typedDong(t){ // [동, 확실함]
-  let m=t.match(/(?<![가-힣\d])제?\s?(\d{1,4}|[A-Za-z]|[가나다라마바사아자차카타파하]|에이|비|씨|디)\s?동(?![가-힣])/)||t.match(/(\d{1,4})\s?동\s*(?:제?\s?[A-Za-z]?-?\d{1,4}\s*호|\d{3,4}(?!\d))/)||t.match(/(?<!\d)(\d{3,4})\s?동(?![가-힣])/);
-  if(m)return[dongId(m[1]+"동"),true];
-  m=t.match(/(?<![\d-])(\d{3,4})\s*[-/_ ]\s*\d{3,4}(?![\d-])/);if(m)return[String(+m[1]),true];
-  m=t.match(/(?<![\d-])(\d{1,2}|(?<![A-Za-z])[A-Za-z])\s*[-/_]\s*\d{3,4}(?![\d-])/);return m?[dongId(m[1]+"동"),false]:["",false]
-}
-const dongNo=d=>/^\d+$/.test(d)?+d:/^[A-Z]$/.test(d)?d.charCodeAt(0)-64:"가나다라마바사아자차카타파하".indexOf(d)+1;
-const sameDong=(a,b)=>{const x=dongNo(a),y=dongNo(b);return a===b||x>0&&(x===y||Math.abs(x-y)===100&&Math.min(x,y)<100)};
-const subseq=(a,b)=>{let i=0;for(const c of b)if(c===a[i])i++;return i===a.length};
-const SCH=/[가-힣]+?(?:초등학교|중학교|고등학교|특수학교|학교)/g;
-const core=s=>s.replace(/\s/g,"").replace(/^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)(?=[가-힣]{2,}(초|중|고))/,"").replace(/여자(중|고)/,"여$1").replace(/(초|중|고)등?학교/g,"$1").replace(/(공업|상업|정보|과학|산업|예술|외국어)고/,"$1고");
-function judge(q,B,J,all){
-  const{x,L}=q,drop=re=>{x.r=x.r.filter(y=>!re.test(y[1]))},add=(lv,t,e)=>x.r.push([lv,t,e||""]);
-  const fin=()=>{x.v=x.r.some(y=>y[0]==="오류")?"오류":x.r.length?"확인":"정상"};
-  const line=(b,nm)=>squash([b.sido,b.sgg,/(읍|면)$/.test(b.emd)?b.emd:"",b.road,(b.ug==="1"?"지하 ":"")+b.m+(b.s?"-"+b.s:""),nm?`(${nm})`:""].join(" "));
-  const rowsOf=(C,m,s)=>C.flatMap(r=>B.get(r.c)||[]).filter(b=>b.m===m&&b.s===s);
-  const name=R=>{for(const b of R)if(b.n2)return b.n2;for(const b of R)if(b.n1)return b.n1;return""};
-  x.db=true;let R=[];
-  if(L.kind==="road"){
-    if(!q.C.length){
-      const S=(q.S||[]).map(r=>rowsOf([r],L.m,L.s)).filter(z=>z.length);
-      if(S.length){x.std="혹시: "+S.slice(0,2).map(z=>line(z[0],name(z))).join(" / ")}
-      drop(/상세주소 없음|건물명만/);add("오류","자료에 없는 도로명",L.raw+(S.length?` → ${[...new Set(S.map(z=>z[0].road))].slice(0,3).join(", ")}?`:""));return fin();
-    }
-    R=rowsOf(q.C,L.m,L.s);
-    if(!R.length){
-      const M=q.C.flatMap(r=>B.get(r.c)||[]),u=[...new Set(M.filter(b=>b.m===L.m).map(b=>b.m+(b.s?"-"+b.s:"")))];
-      const near=u.length?u:[...new Set(M.map(b=>b.m))].sort((a,b)=>Math.abs(a-L.m)-Math.abs(b-L.m)).slice(0,3).sort((a,b)=>a-b);
-      drop(/상세주소 없음|건물명만/);if(q.score>0||q.C.length===1)add("오류","자료에 없는 건물번호",`${L.raw} ${L.m}${L.s?"-"+L.s:""}${near.length?` (가까운 번호: ${near.slice(0,4).join(", ")})`:""}`);
-      else add("오류","시·군·구와 도로명이 맞지 않음",L.raw);
-      return fin();
-    }
-    const G=[...new Set(R.map(b=>squash(b.sido+" "+b.sgg)))];
-    if(q.score===2)drop(/^시·군·구 누락/);
-    const zr=R.filter(b=>b.zip===x.zip),had=/시·도 누락|시·군·구 누락/,area=`자료상 ${G.slice(0,3).join(", ")}${G.length>3?" 등":""}`;
-    if(zr.length){R=zr;drop(had)}
-    else if(G.length>1){drop(had);add("확인","시·도 또는 시·군·구 누락",area);return fin()}
-    else{drop(had);if(q.score===0&&L.head.trim())add("확인","시·군·구 불일치",area)}
-  }else if(L.kind==="jibun"){
-    const k=emdKey(L.emd),ok=(f,h)=>f[5]===L.san&&+f[6]===L.bon&&+f[7]===L.bu&&(f[3]===k||f[4]===k||(h&&emdKey(f[18])===k))&&(!L.g||grp(f[1])===L.g)&&(!L.head.replace(/\S+(읍|면)$/,"").trim()||sggScore(f[2],L.head,L.g)>0);
-    R=all.filter(b=>ok(b.f,true));
-    if(!R.length){const j=J.find(j=>ok(j.f,false));if(j)R=(B.get(j.c)||[]).filter(b=>b.m===j.m&&b.s===j.s)}
-    if(!R.length){add("확인","자료에 없는 지번",`${L.emd} ${L.bon}${L.bu?"-"+L.bu:""}`);return fin()}
-    const b=R[0],same=R.filter(y=>y.c===b.c&&y.m===b.m&&y.s===b.s);if(same.length===R.length)R=(B.get(b.c)||[]).filter(y=>y.m===b.m&&y.s===b.s);
-  }else return fin();
-
-  x.ok=true;const nm=name(R);x.std=line(R[0],nm)+" "+R[0].zip;
-  // 우편번호
-  const Z=[...new Set(R.map(b=>b.zip).filter(Boolean))],zm=`자료상 ${Z.slice(0,3).join(", ")}`;
-  x.fz=Z.includes(x.zip)?x.zip:Z.length===1?Z[0]:"";
-  if(Z.length){
-    if(Z.includes(x.zip)||Z.includes(x.zip.padStart(5,"0"))&&/^\d{4}$/.test(x.zip)){drop(/우편번호와 시·도 불일치/)}
-    else if(/^\d{5}$/.test(x.zip)){drop(/우편번호와 시·도 불일치/);add("확인","우편번호 불일치",zm)}
-    x.r.forEach(y=>{if(/우편번호 (없음|앞자리|자릿수)|6자리/.test(y[1])){y[2]=zm;if(/6자리/.test(y[1]))y[0]="확인"}});
-  }
-  // 학교
-  const sch=[...new Set(R.flatMap(b=>[b.n1,b.n2,b.dong]).join(" ").match(SCH)||[])].filter(s=>!/^(대|초등|중|고등|특수)?학교$/.test(s)),apt=R.some(b=>b.apt);
-  if(sch.length&&!apt){
-    const lab=`자료상 ${sch.slice(0,2).join(", ")}`,T=(L.tail.match(SCH)||[]).slice();const sh=L.tail.match(SHORT);if(!T.length&&sh&&!NOTSCHOOL.test(sh[1]))T.push(sh[1]);
-    drop(/학교명 누락|상세주소 없음|건물명만|층·호수/);x.t="학교";
-    if(T.length&&!T.some(t=>sch.some(s=>{const a=core(t),b=core(s);return a.includes(b)||b.includes(a)||subseq(a,b)||subseq(b,a)})))add("확인","학교명 불일치",`${T[0]} / ${lab}`);
-    return fin();
-  }
-if(x.r.some(y=>y[1]==="학교명 누락")){drop(/^학교명 누락$/);if(!apt)return fin()}
-  else if(x.t==="학교"||x.t==="기관")return fin();
-  // 공동주택
-  const none=/상세주소 없음|건물명만/,tail=cleanTail(L.tail),place=PLACE.test(tail),hasHo=x.ho;
-  if(x.t!=="상가·건물"&&apt){
-    x.t="공동주택";
-    const D=[...new Set(R.filter(b=>b.apt).map(b=>dongId(b.dong)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko",{numeric:true})),[td,sure]=typedDong(tail);
-    const dl=D.length>6?`${D[0]}~${D[D.length-1]}동 중 ${D.length}개 동`:D.map(d=>d+"동").join(", ");
-    if(!hasHo&&place){drop(none);drop(/^공동주택/);return fin()}
-    if(!hasHo&&!x.r.some(y=>/^공동주택/.test(y[1]))){drop(none);add(x.fl?"확인":"오류",x.fl?"공동주택: 층만 있고 호수 없음":"공동주택: 동·호수 누락",nm)}
-    if(D.length>1&&!td&&hasHo){drop(/아파트: 동 누락/);add("확인","공동주택: 동 누락",`자료상 ${dl}`)}
-    else if(D.length<=1)drop(/아파트: 동 누락/);
-    if(td&&D.length>1&&!D.some(d=>sameDong(td,d))){
-      const num=sure&&/^\d/.test(td)&&D.filter(d=>/^\d/.test(d)).length>1;
-      if(num)x.fz="";if(num)x.lost={zip:R[0].zip,g:grp(R[0].sido),td,nm};
-      add(num?"오류":"확인",num?"자료에 없는 동":"동 표기 확인",`${td}동 / 자료상 ${dl}`);
-    }
-  }else{
-    const multi=R.some(b=>b.sub),rest=tail.replace(/\([^)]*\)/g," ").replace(/[\s(),.]/g,""),only=!rest||nk(nm).includes(nk(rest))||/(빌딩|타워|플라자|프라자|건물)$/.test(rest);
-    if(!multi||place||!only)drop(/상세주소 없음|건물명만|상가·건물: 층/);
-    else if(x.r.some(y=>none.test(y[1]))){drop(none);add("확인","층·호수 누락 가능 (여러 호실 건물)",nm)}
-  }
-  fin();
-}
-
-let rows=[],res=[],tab="대상",done=new Set();
-const why=x=>x.r.map(y=>y[1]+(y[2]?": "+y[2]:"")).join(" / ");
-new MutationObserver(()=>$("app").classList.toggle("has",!$("resbox").hidden)).observe($("resbox"),{attributes:true,attributeFilter:["hidden"]});
-const say=t=>{$("msg").textContent=t};
-function load(){
-  const s=$("in").value;done.clear();
-  if(!s.trim()){say("붙여넣은 내용이 없습니다. 엑셀에서 주소 목록을 복사해 붙여넣어 주십시오.");$("mapbox").hidden=$("resbox").hidden=true;return}
-  rows=parse(s);const{M,n,h}=detect(rows);
-  for(const[k,id]of[["zip","c_zip"],["addr","c_addr"],["det","c_det"]]){
-    const el=$(id);el.replaceChildren(new Option("없음","-1"));
-    for(let i=0;i<n;i++)el.add(new Option(`${i+1}열: ${M.head&&h[i]?h[i]:squash((rows[0]||[])[i]).slice(0,14)||"(빈칸)"}`,i));
-    el.value=M[k];
-  }
-  const only=M.zip<0;
-  $("c_head").value=M.head?"1":"0";$("mapbox").hidden=false;tab=only?"전체":"대상";run();
-}
-let job=0;
-async function run(){
-  const my=++job;$("bar").hidden=true;
-  const g=id=>+$(id).value,z=g("c_zip"),a=g("c_addr"),d=g("c_det"),h=g("c_head");
-  if(a<0){say("주소 열을 찾지 못했습니다. 열 바꾸기에서 주소 열을 골라 주십시오.");$("mapd").open=true;$("resbox").hidden=true;return}
-  res=rows.slice(h).map((r,i)=>{const c=k=>k<0?"":squash(r[k]);
-    if(r.every(x=>!x.trim()))return{blank:true};
-    return{no:i+1+h+OFF,zip:c(z),addr:c(a),det:d===a?"":c(d),...check(c(z),c(a),d===a?"":c(d),z>=0)}});
-  const L=res.filter(x=>!x.blank);let note=SRC?"":" (건물DB 파일 없이 형식만 검사함)";
-  if(SRC){
-    $("resbox").hidden=true;$("bar").hidden=false;const T0=performance.now();
-    const keep=/^(road_code_total|build_(?!mod)|jibun_(?!mod))/,tot=Object.entries(SRC).filter(e=>keep.test(e[0])).reduce((a,e)=>a+e[1].size,0);let got=0;
-    const tick=n=>{if(my!==job)throw"stop";got+=n;$("bar").value=got/tot};
-    say("건물DB와 대조하는 중입니다. 1분 안팎 걸릴 수 있습니다.");
-    try{if(!ROADS)ROADS=await loadRoads(tick);await crossCheck(L,tick);const nf=await lookupNames(L);if(my!==job)return;note=` (건물DB 대조 ${L.filter(x=>x.ok).length.toLocaleString()}건 주소 확인됨${nf?`, 이름으로 ${nf.toLocaleString()}건 찾음`:""}, ${Math.round((performance.now()-T0)/1000)}초)`}
-    catch(e){if(e==="stop")return;note=" (건물DB 대조는 실패해 형식 검사 결과만 표시합니다: "+(e.message||e)+")"}
-    $("bar").hidden=true;if(my!==job)return;
-  }
-  const k=v=>L.filter(x=>x.v===v).length;
-  say(`${L.length.toLocaleString()}건 검사 완료: 오류 ${k("오류")}건, 확인 ${k("확인")}건, 정상 ${k("정상")}건${note}`);
-  const W={};L.forEach(x=>x.r.forEach(y=>W[y[1]]=(W[y[1]]||0)+1));
-  $("why").replaceChildren(new Option("모든 사유",""),...Object.entries(W).sort((p,q)=>q[1]-p[1]).map(([t,c])=>new Option(`${t} (${c})`,t)));
-  $("resbox").hidden=false;draw();
-}
-function draw(){
-  const L=res.filter(x=>!x.blank),T={"대상":x=>x.v!=="정상","오류":x=>x.v==="오류","확인":x=>x.v==="확인","정상":x=>x.v==="정상","전체":()=>true};
-  $("tabs").replaceChildren(...Object.keys(T).map(t=>{const b=document.createElement("button");b.className=t;{const n=document.createElement("b");n.textContent=L.filter(T[t]).length.toLocaleString();b.append(t==="대상"?"살펴볼 것":t,n)}b.setAttribute("aria-pressed",t===tab);b.onclick=()=>{tab=t;if(t==="정상")$("why").value="";draw()};return b}));
-  const w=$("why").value,S=L.filter(T[tab]).filter(x=>!w||x.r.some(y=>y[1]===w));
-  $("tb").replaceChildren(...S.map(x=>{const tr=document.createElement("tr");if(done.has(x.no))tr.className="done";
-    const td=(v,c)=>{const e=document.createElement("td");if(c)e.className=c;e.append(v);tr.append(e)};
-    const cb=document.createElement("input");cb.type="checkbox";cb.checked=done.has(x.no);cb.setAttribute("aria-label",x.no+"행 봤음");cb.onchange=()=>{cb.checked?done.add(x.no):done.delete(x.no);tr.className=cb.checked?"done":""};
-    const b=document.createElement("span");b.className="b "+x.v;b.textContent=x.v;
-    const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e};
-    const W=x.r.map(y=>el("div","",y[1],...(y[2]?[" ",el("i","",y[2])]:[])));
-    const A=[el("div","",...((x.cand||x.fz)&&!x.zip?[]:[el("span","z",x.zip||"우편번호 없음")]),squash(x.addr+" "+x.det))];
-    if(x.cand)for(const[z,a]of x.cand){const c=el("button","cp","복사");c.setAttribute("aria-label",a+" 복사");c.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(z+"\t"+a)}catch(e){ok=false}c.textContent=ok?"복사했습니다":"복사 안 됨";setTimeout(()=>c.textContent="복사",1500)};A.push(el("div","ref",el("span","z",z),a,c))}
-    else if(x.std&&(x.v!=="정상"||!x.zip)){const q=x.std.match(/^(.*) (\d{5})$/);A.push(el("div","ref",...(q?[/^혹시: /.test(q[1])?"혹시 ":"자료상 ",el("span","z",q[2]),q[1].replace(/^혹시: /,"")]:[x.std])))}
-    const tdm=(c,k)=>{const e=el("td",c,...k);tr.append(e)};
-    td(cb);td(String(x.no),"n");td(b,"v");tdm("w",W);tdm("a",A);return tr}));
-  $("empty").hidden=S.length>0;
-}
-async function copy(t,m,id){
-  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
-  const b=$(id);if(ok&&!b.dataset.t){b.dataset.t=b.textContent;b.textContent="복사했습니다";setTimeout(()=>{b.textContent=b.dataset.t;delete b.dataset.t},1800)}
-  say(ok?m:"복사하지 못했습니다. 표를 직접 선택해 복사해 주십시오.");
-}
-// ───────── 엑셀·CSV 파일 열기 (브라우저 안에서만 읽음) ─────────
-let OFF=0,PRE=[];
-const cellText=v=>String(v).replace(/[\t\r\n]+/g," ").replace(/^"+/,"").trim();
-async function readXlsx(f){
-  const Z={};await zipInto(f,Z);
-  const xml=async n=>Z[n]?new DOMParser().parseFromString(await new Response(await Z[n].stream()).text(),"text/xml"):null;
-  const all=(d,t)=>d?[...d.getElementsByTagNameNS("*",t)]:[];
-  const wb=await xml("workbook.xml"),rel=await xml("workbook.xml.rels");if(!wb)throw Error("x");
-  const SS=all(await xml("sharedstrings.xml"),"si").map(si=>all(si,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join(""));
-  const st=await xml("styles.xml"),FM={};all(st,"numFmt").forEach(n=>FM[n.getAttribute("numFmtId")]=n.getAttribute("formatCode"));
-  const XF=all(all(st,"cellXfs")[0],"xf").map(x=>{const m=(FM[x.getAttribute("numFmtId")]||"").replace(/\[[^\]]*\]|"[^"]*"/g,"").match(/^(0{2,})(;|$)/);return m?m[1].length:0});
-  const R={};all(rel,"Relationship").forEach(x=>R[x.getAttribute("Id")]=x.getAttribute("Target").split("/").pop().toLowerCase());
-  let first=null;
-  for(const sh of all(wb,"sheet")){
-    if(/hidden/i.test(sh.getAttribute("state")||""))continue;
-    const id=[...sh.attributes].find(a=>a.localName==="id"&&a.name!=="id"),d=await xml(R[id&&id.value]);if(!d)continue;
-    const T=[];let rn=0;
-    for(const row of all(d,"row")){
-      rn=+row.getAttribute("r")||rn+1;const L=[];let cn=-1;
-      for(const c of row.children){if(c.localName!=="c")continue;
-        const ref=(c.getAttribute("r")||"").match(/^[A-Z]+/);cn=ref?[...ref[0]].reduce((a,q)=>a*26+q.charCodeAt(0)-64,0)-1:cn+1;
-        const t=c.getAttribute("t"),v=all(c,"v")[0];let x=t==="inlineStr"?all(c,"t").map(q=>q.textContent).join(""):v?v.textContent:"";
-        if(t==="s")x=SS[+x]||"";else if(!t||t==="n"){const w=XF[+c.getAttribute("s")]||0;if(w&&/^\d+$/.test(x))x=x.padStart(w,"0")}
-        L[cn]=cellText(x)}
-      T[rn-1]=Array.from(L,x=>x||"");
-    }
-    const A=Array.from(T,x=>x||[]);if(!A.some(x=>x.some(Boolean)))continue;
-    if(headerAt(A)>=0)return A;first=first||A;
-  }
-  if(!first)throw Error("x");return first;
-}
-const headerAt=A=>A.slice(0,20).findIndex(r=>r.some(x=>x.length<20&&/(주소|배송지)/.test(x)&&!ROAD.test(x)&&!/메일/.test(x))&&r.filter(Boolean).length>1);
-async function openFile(f){
-  if(!f)return;job++;$("bar").hidden=true;say("파일을 여는 중입니다.");
-  let A;
-  try{
-    if(/\.(csv|txt|tsv)$/i.test(f.name)){
-      const b=await f.arrayBuffer();let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){t=KR.decode(b)}
-      t=t.replace(/^\ufeff/,"");
-      if(t.split("\n",1)[0].includes("\t"))A=parse(t);
-      else{A=[];let row=[],c="",q=false;t=t.replace(/\r\n?/g,"\n");
-        for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+=h;i++}else q=false}else c+=h}else if(h==='"'&&!c)q=true;else if(h===","){row.push(c);c=""}else if(h==="\n"){row.push(c);A.push(row);row=[];c=""}else c+=h}
-        if(c||row.length){row.push(c);A.push(row)}}
-      A=A.map(r=>r.map(cellText));
-    }else if(/\.xls$/i.test(f.name)){say("예전 형식(.xls)은 열 수 없습니다. 엑셀에서 .xlsx로 저장하거나 주소를 복사해 붙여넣어 주십시오.");return}
-    else A=await readXlsx(f);
-  }catch(e){say("파일을 읽지 못했습니다. 암호나 문서 보안이 걸린 파일일 수 있습니다. 엑셀에서 열어 주소를 복사해 붙여넣어 주십시오.");return}
-  const h=Math.max(0,headerAt(A));
-  $("in").value=A.slice(h).map(r=>r.join("\t")).join("\n");OFF=h;PRE=A.slice(0,h);await ready;load();
-}
-// ───────── 결과를 엑셀 파일로 저장 ─────────
-const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
-function makeZip(files){
-  const E=new TextEncoder(),out=[],dir=[];let off=0;
-  for(const[name,text]of files){
-    const n=E.encode(name),d=E.encode(text);let c=~0;for(const b of d)c=CRC[(c^b)&255]^(c>>>8);c=~c>>>0;
-    const h=(sig,extra)=>{const v=new DataView(new ArrayBuffer(extra?46:30));let p=0;const w=(x,z)=>{z===4?v.setUint32(p,x,true):v.setUint16(p,x,true);p+=z};
-      w(sig,4);if(extra)w(20,2);w(20,2);w(0x800,2);w(0,2);w(0,2);w(0x21,2);w(c,4);w(d.length,4);w(d.length,4);w(n.length,2);w(0,2);if(extra){w(0,2);w(0,2);w(0,2);w(0,4);w(off,4)}return new Uint8Array(v.buffer)};
-    const a=h(0x04034b50,false);dir.push(h(0x02014b50,true),n);out.push(a,n,d);off+=a.length+n.length+d.length;
-  }
-  const size=dir.reduce((a,b)=>a+b.length,0),v=new DataView(new ArrayBuffer(22));
-  v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,off,true);
-  return new Blob([...out,...dir,new Uint8Array(v.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-}
-function makeXlsx(T,headRow,n,widths){
-  const esc=t=>String(t).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',N="http://schemas.openxmlformats.org/",M=N+"spreadsheetml/2006/main",O=N+"officeDocument/2006/relationships",K=N+"package/2006/";
-  const col=i=>{let t="";for(i++;i;i=(i-1)/26|0)t=String.fromCharCode(65+(i-1)%26)+t;return t};
-  const rowsX=T.map((r,y)=>`<row r="${y+1}">`+Array.from(r,(v,x)=>v===undefined||v===""?"":`<c r="${col(x)}${y+1}" t="inlineStr" s="${y===headRow?1:v==="오류"&&x===n+2?2:v==="확인"&&x===n+2?3:0}"><is><t xml:space="preserve">${esc(v)}</t></is></c>`).join("")+"</row>").join("");
-  return makeZip([
-    ["[Content_Types].xml",X+`<Types xmlns="${K}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
-    ["_rels/.rels",X+`<Relationships xmlns="${K}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ["xl/workbook.xml",X+`<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="주소 검사" sheetId="1" r:id="rId1"/></sheets></workbook>`],
-    ["xl/_rels/workbook.xml.rels",X+`<Relationships xmlns="${K}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
-    ["xl/styles.xml",X+`<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${["FFE9EEF3","FFFDE7E4","FFFFF0CF"].map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/></patternFill></fill>`).join("")}</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>${[2,3,4].map(f=>`<xf numFmtId="49" fontId="1" fillId="${f}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>`).join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
-    ["xl/worksheets/sheet1.xml",X+`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${headRow+1}" topLeftCell="A${headRow+2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rowsX}</sheetData></worksheet>`]]);
-}
-$("save").onclick=()=>{
-  const g=id=>+$(id).value,h=g("c_head"),n=Math.max(1,...rows.map(r=>r.length)),pad=r=>Array.from({length:n},(_,i)=>squash((r||[])[i]));
-  const top=h?pad(rows[0]):Array.from({length:n},(_,i)=>i===g("c_zip")?"입력한 우편번호":i===g("c_addr")?"입력한 주소":i===g("c_det")?"상세주소":"");
-  const T=[...PRE.map(r=>[...r]),[...top,"찾은 우편번호","자료상 주소","판정","사유"],...res.map((x,i)=>{const r=pad(rows[i+h]);if(x.blank)return r;
-    const z=x.fz||"",a=x.std||"";return[...r,z,z&&!x.cand?a.replace(/ \d{5}$/,"").replace(/^혹시: /,""):x.cand&&x.cand.length===1?x.cand[0][1]:a,x.v,why(x)]})];
-  const W=Array.from({length:n},(_,i)=>i===g("c_addr")?50:i===g("c_zip")?13:i===g("c_det")?26:14);
-  const d=new Date(),q=v=>String(v).padStart(2,"0"),a=document.createElement("a");
-  a.href=URL.createObjectURL(makeXlsx(T,PRE.length,n,[...W,14,54,8,50]));a.download=`주소검사_${d.getFullYear()}${q(d.getMonth()+1)}${q(d.getDate())}.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  const L=res.filter(x=>!x.blank),f=L.filter(x=>x.fz).length;say(`엑셀 파일로 저장했습니다. 우편번호를 찾은 주소 ${f.toLocaleString()}건, 찾지 못한 주소 ${(L.length-f).toLocaleString()}건`);
+// ───── DATA ─────
+const STANDARD_PRICES = {
+  3: 15000, 4: 20000, 5: 25000, 6: 30000, 7: 35000, 8: 40000,
+  15: 50000, 30: 85000, 60: 140000
 };
-$("pick").onclick=()=>$("xf").click();
-$("xf").onchange=()=>{const f=$("xf").files[0];$("xf").value="";openFile(f)};
-$("in").addEventListener("input",()=>{OFF=0;PRE=[]});
-for(const e of["dragover","drop"])addEventListener(e,v=>{if(![...v.dataTransfer.types].includes("Files"))return;v.preventDefault();document.querySelector(".in").classList.toggle("drag",e==="dragover");if(e==="drop")openFile(v.dataTransfer.files[0])});
-addEventListener("dragleave",v=>{if(!v.relatedTarget)document.querySelector(".in").classList.remove("drag")});
-const ready=openSite();
-$("run").onclick=async()=>{await ready;load()};
-for(const i of["c_zip","c_addr","c_det","c_head"])$(i).onchange=()=>{done.clear();run()};
-$("why").onchange=()=>{if(tab==="정상")tab="대상";draw()};
-$("dbf").onchange=async()=>{const F=[...$("dbf").files];SRC=ROADS=null;job++;$("bar").hidden=true;if(!F.length){$("dbs").textContent="";return}
-  try{SRC=await openSources(F);const m=F[0].name.match(/(20\d\d)(\d\d)/);$("dbs").textContent=(m?`${m[1]}년 ${+m[2]}월 자료 `:"")+"준비됨"; if(res.length)run()}catch(e){$("dbs").textContent="";$("dbf").value="";say(e.message)}};
-$("clear").onclick=()=>{OFF=0;PRE=[];job++;$("bar").hidden=true;$("in").value="";rows=[];res=[];done.clear();$("tb").replaceChildren();$("mapbox").hidden=$("resbox").hidden=true;say("모두 지웠습니다.")};
-$("copyBad").onclick=()=>{const S=res.filter(x=>!x.blank&&x.v!=="정상");copy(["행\t판정\t사유\t우편번호\t주소\t상세주소\t자료상 주소",...S.map(x=>[x.no,x.v,why(x),x.zip,x.addr,x.det,x.std||""].join("\t"))].join("\n"),`${S.length}건을 복사했습니다. 엑셀에 붙여넣어 주십시오.`,"copyBad")};
-$("copyAll").onclick=()=>{const h=$("c_head").value==="1";copy([...(h?["주소판정\t주소사유\t자료상 주소"]:[]),...res.map(x=>x.blank?"\t\t":x.v+"\t"+why(x)+"\t"+(x.std||""))].join("\n"),`전체 판정을 복사했습니다. 엑셀에서 ${h?"제목 줄":"첫 데이터 줄"}의 빈 칸을 선택하고 붙여넣어 주십시오.`,"copyAll")};
-$("sample").onclick=()=>{OFF=0;PRE=[];$("in").value=`우편번호	주소
-30146	세종특별자치시 시청대로 468 반곡초등학교
-05501	서울특별시 송파구 올림픽로 99 잠실엘스 101동 1203호
-04524	서울특별시 중구 세종대로 110 총무과
-05501	서울특별시 송파구 올림픽로 99 잠실엘스아파트
-05501	서울특별시 송파구 올림픽로 99 잠실엘스 999동 1203호
-30146	세종특별자치시 시청데로 468 반곡초등학교
-30146	세종특별자치시 시청대로 46800 반곡초등학교
-04525	서울특별시 중구 세종대로 110 총무과
-4524	서울특별시 중구 세종대로 110 총무과
-30146	세종특별자치시 시청대로 468 솔빛초등학교
-30146	세종특별자치시 시청대로 468`;$("run").click()};
+// 제휴사 정산 공식: 정가 × 50% × 45% = 정가 × 22.5% (모든 차시 동일 적용)
+const PARTNER_RATE = 0.5 * 0.45;
+const COURSE_HOURS = [3, 4, 5, 6, 7, 8, 15, 30, 60]; // dropdown 순서
+
+const MEMBERSHIPS = [
+  { id: 'm1', name: '회원권 (2학점 + 띵커벨 + 클래스툴)', price: 120000, externals: { '띵커벨': 20000, '클래스툴': 20000 }, partner: 19125 },
+  { id: 'm2', name: '회원권 (2학점 + 클래스툴)',         price: 85000,  externals: { '클래스툴': 20000 }, partner: 19125 },
+  { id: 'm3', name: '회원권 (2학점 + 띵커벨)',           price: 85000,  externals: { '띵커벨': 20000 }, partner: 19125 },
+  { id: 'm4', name: '회원권 (4학점 + 띵커벨 + 클래스툴)', price: 170000, externals: { '띵커벨': 20000, '클래스툴': 20000 }, partner: 31500 },
+  { id: 'm5', name: '회원권 (4학점 + 클래스툴)',         price: 140000, externals: { '클래스툴': 20000 }, partner: 31500 },
+  { id: 'm6', name: '회원권 (4학점 + 띵커벨)',           price: 140000, externals: { '띵커벨': 20000 }, partner: 31500 },
+  { id: 'm7', name: '회원권 (2학점 + 킨더보드 3개월)',    price: 85000,  externals: { '킨더보드 3개월': 38700 }, partner: 19125 },
+  { id: 'm8', name: '회원권 (4학점 + 킨더보드 5개월)',    price: 140000, externals: { '킨더보드 5개월': 64500 }, partner: 31500 },
+  { id: 'm9', name: '회원권 (2학점 + issamGPT 3개월)',    price: 140000, externals: { 'issamGPT 3개월': 66000 }, partner: 19125 },
+  { id: 'm10', name: '회원권 (4학점 + issamGPT 3개월)',   price: 170000, externals: { 'issamGPT 3개월': 66000 }, partner: 31500 },
+];
+const PACKAGES = [
+  { id: 'p1', name: '패키지 (Speek 12개월)',         price: 175000, externals: { 'Speek 12개월': 112000 } },
+  { id: 'p2', name: '패키지 (교보문고 Sam 12개월)',  price: 80000,  externals: { '교보문고 Sam 12개월': 39000 } },
+  { id: 'p3', name: '패키지 (Gemini 3개월)',         price: 159000, externals: { 'Gemini 3개월': 112000 } },
+  { id: 'p4', name: '패키지 (Chat GPT 3개월)',       price: 170000, externals: { 'Chat GPT 3개월': 149700 } },
+  { id: 'p5', name: '패키지 (Chat GPT 2개월)',       price: 130000, externals: { 'Chat GPT 2개월': 99800 } },
+  { id: 'p6', name: '패키지 (다했니 26년 2학기권)',      price: 70000,  externals: { '다했니 26년 2학기권': 33000 } },
+  { id: 'p7', name: '패키지 (ZEPQuiz 3개월)',          price: 140000, externals: { 'ZEPQuiz 3개월': 95000 } },
+  { id: 'p8', name: '패키지 (Duolingo MAX 12개월)',    price: 69000,  externals: { 'Duolingo MAX 12개월': 28000 } },
+];
+
+// ───── STATE ─────
+let _id = 0; const nid = () => ++_id;
+
+// row 종류:
+//   course: { kind:'course', hours, price, headcount }
+//   membership: { kind:'membership', productId, price, headcount }  (price = customer-paying)
+//   package: { kind:'package', productId, price, headcount }
+let state = {
+  budget: 0,
+  headcount: 0,
+  rows: [
+    { id: nid(), kind: 'course', hours: 15, price: 50000, headcount: 0 },
+  ],
+  gifts: [],
+};
+
+// ───── HELPERS ─────
+const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
+const fmtNum = (n) => (!n || n === 0) ? '' : Math.round(n).toLocaleString('ko-KR');
+const pct1 = (n) => {
+  const r = Math.round(n * 10) / 10;
+  return (Number.isInteger(r) ? r.toFixed(0) : r.toFixed(1)) + '%';
+};
+
+function sumExternals(externals) {
+  if (!externals) return 0;
+  return Object.values(externals).reduce((s, v) => s + (Number(v) || 0), 0);
+}
+
+function getRowMeta(row) {
+  if (row.kind === 'course') {
+    const list = STANDARD_PRICES[row.hours] || 0;
+    return {
+      name: courseLabel(row.hours),
+      list,
+      ext: 0,
+      externals: null,
+      partner: Math.round(list * PARTNER_RATE),
+    };
+  }
+  if (row.kind === 'membership') {
+    const m = MEMBERSHIPS.find(x => x.id === row.productId);
+    return {
+      name: m?.name || '',
+      list: m?.price || 0,
+      ext: sumExternals(m?.externals),
+      externals: m?.externals || null,
+      partner: m?.partner || 0,
+      product: m,
+    };
+  }
+  if (row.kind === 'package') {
+    const p = PACKAGES.find(x => x.id === row.productId);
+    return {
+      name: p?.name || '',
+      list: p?.price || 0,
+      ext: sumExternals(p?.externals),
+      externals: p?.externals || null,
+      partner: 0,
+      product: p,
+    };
+  }
+  return { name: '', list: 0, ext: 0, externals: null, partner: 0 };
+}
+
+function courseLabel(hours) {
+  const credit = hours === 15 ? ' (1학점)' : hours === 30 ? ' (2학점)' : hours === 60 ? ' (4학점)' : '';
+  return `${hours}차시${credit}`;
+}
+
+function calcRow(row) {
+  const meta = getRowMeta(row);
+  const subtotal = row.price * row.headcount;
+  const marginPerHead = row.price - meta.ext - meta.partner;
+  const marginTotal = marginPerHead * row.headcount;
+  return { ...meta, subtotal, marginPerHead, marginTotal };
+}
+
+function calc() {
+  let total = 0, totalHeadcount = 0, totalMargin = 0, totalListBase = 0;
+  for (const row of state.rows) {
+    const c = calcRow(row);
+    total += c.subtotal;
+    totalHeadcount += row.headcount;
+    totalMargin += c.marginTotal;
+    totalListBase += c.list * row.headcount;
+  }
+  // 사은품 원가 차감 (마진에서)
+  const giftsTotal = state.gifts.reduce((sum, g) => {
+    const qty = g.perPerson ? totalHeadcount : 1;
+    return sum + (Number(g.price) || 0) * qty;
+  }, 0);
+  totalMargin -= giftsTotal;
+  const targetDiff = state.budget > 0 ? state.budget - total : 0;
+  return { total, totalHeadcount, totalMargin, totalListBase, targetDiff, giftsTotal };
+}
+
+// 조합 클릭 시 견적 행에 적용
+function applyCombo(data) {
+  const { rowId, priceA, countA, priceB, countB } = data;
+  const idx = state.rows.findIndex(r => r.id === rowId);
+  if (idx === -1) return;
+  const original = state.rows[idx];
+
+  // 원본 행을 첫 번째 가격으로 수정
+  original.price = priceA;
+  original.headcount = countA;
+
+  // 두 번째 행을 같은 상품 정보로 복제해서 다음에 삽입
+  const second = { ...original, id: nid(), price: priceB, headcount: countB };
+  state.rows.splice(idx + 1, 0, second);
+
+  render();
+  // 적용된 행으로 부드럽게 스크롤
+  setTimeout(() => {
+    const targetRow = document.querySelector(`tr[data-row-id="${original.id}"]`);
+    if (targetRow) targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 50);
+}
+
+// ───── RENDER ─────
+function captureFocus() {
+  const a = document.activeElement;
+  if (!a || !a.dataset || !a.dataset.action) return null;
+  const tr = a.closest('tr[data-row-id]');
+  const gr = a.closest('[data-gift-id]');
+  return {
+    action: a.dataset.action,
+    rowId: tr?.dataset.rowId,
+    giftId: gr?.dataset.giftId,
+    selStart: a.selectionStart,
+    selEnd: a.selectionEnd,
+  };
+}
+function restoreFocus(f) {
+  if (!f) return;
+  let scope = document;
+  if (f.rowId) scope = document.querySelector(`tr[data-row-id="${f.rowId}"]`) || document;
+  else if (f.giftId) scope = document.querySelector(`[data-gift-id="${f.giftId}"]`) || document;
+  const el = scope.querySelector(`[data-action="${f.action}"]`);
+  if (el && el.focus) {
+    el.focus();
+    if (typeof el.setSelectionRange === 'function') {
+      try { el.setSelectionRange(f.selStart || 0, f.selEnd || 0); } catch(e) {}
+    }
+  }
+}
+
+function render() {
+  const f = captureFocus();
+  renderTable();
+  renderKpiBar();
+  renderInsight();
+  renderTips();
+  bindEvents();
+  restoreFocus(f);
+}
+
+function renderKpiBar() {
+  const t = calc();
+  const payEl = document.getElementById('kpiPay');
+  const payMeta = document.getElementById('kpiPayMeta');
+  const payCell = document.getElementById('kpiPayCell');
+  const marginEl = document.getElementById('kpiMargin');
+  const marginMeta = document.getElementById('kpiMarginMeta');
+  const marginCell = document.getElementById('kpiMarginCell');
+  if (!payEl) return;
+
+  if (t.total > 0) {
+    payEl.textContent = fmt(t.total);
+    payCell.className = 'kpi-cell kpi-result';
+    if (state.budget > 0) {
+      const diff = state.budget - t.total;
+      if (diff > 500) {
+        payMeta.textContent = `예산 ${fmt(diff)}원 남음`;
+        payCell.classList.add('kpi-ok');
+      } else if (diff < -500) {
+        payMeta.textContent = `예산 ${fmt(-diff)}원 초과`;
+        payCell.classList.add('kpi-over');
+      } else {
+        payMeta.textContent = '예산 일치 ✓';
+        payCell.classList.add('kpi-ok');
+      }
+    } else {
+      payMeta.textContent = `${fmt(t.totalHeadcount)}명 · ${state.rows.length}개 항목`;
+    }
+  } else {
+    payEl.textContent = '—';
+    payMeta.textContent = '항목 추가 후 표시';
+    payCell.className = 'kpi-cell kpi-result';
+  }
+
+  if (t.total > 0) {
+    marginEl.textContent = fmt(Math.abs(t.totalMargin));
+    marginCell.className = 'kpi-cell kpi-highlight' + (t.totalMargin < 0 ? ' kpi-neg' : '');
+    const marginRate = t.total > 0 ? (t.totalMargin / t.total * 100) : 0;
+    marginMeta.textContent = `마진율 ${marginRate.toFixed(1)}%`;
+  } else {
+    marginEl.textContent = '—';
+    marginMeta.textContent = '항목 추가 후 표시';
+    marginCell.className = 'kpi-cell kpi-highlight';
+  }
+}
+
+function renderInsight() {
+  const bar = document.getElementById('insightBar');
+  if (!bar) return;
+  const t = calc();
+  if (!state.budget || t.total === 0) { bar.className = 'insight-bar'; return; }
+  const diff = state.budget - t.total;
+  bar.className = 'insight-bar visible';
+  if (Math.abs(diff) < 500) {
+    bar.innerHTML = '💡 예산과 딱 맞아요!';
+  } else if (diff > 0) {
+    bar.innerHTML = `💡 예산이 <strong>${fmt(diff)}원</strong> 남았어요 — 회원권이나 패키지를 추가해보세요`;
+  } else {
+    bar.innerHTML = `💡 예산을 <strong>${fmt(-diff)}원</strong> 초과했어요 — 할인율을 조정하거나 항목을 줄여보세요`;
+  }
+}
+
+function renderGifts() {
+  const t = calc();
+  const countEl = document.getElementById('giftsCount');
+  const listEl = document.getElementById('giftsList');
+  if (!countEl || !listEl) return;
+
+  if (state.gifts.length === 0) {
+    countEl.textContent = '없음';
+    listEl.innerHTML = '';
+    return;
+  }
+
+  countEl.textContent = `${state.gifts.length}건 · 원가 ${fmt(t.giftsTotal)}원`;
+  listEl.innerHTML = state.gifts.map(g => `
+    <div class="gift-row" data-gift-id="${g.id}">
+      <input type="text" placeholder="사은품명 (예: 다이어리)" value="${g.name||''}" data-action="gift-name">
+      <div class="input-suffix">
+        <input type="text" inputmode="numeric" placeholder="0" value="${fmtNum(g.price)}" data-action="gift-price">
+        <span class="suffix">원</span>
+      </div>
+      <button class="gift-toggle ${g.perPerson ? 'per-person' : ''}" data-action="gift-toggle">
+        ${g.perPerson ? '인원당' : '단체'}
+      </button>
+      <button class="del-btn" data-action="gift-del" title="삭제">×</button>
+    </div>
+  `).join('');
+}
+
+function renderBudgetAuto() {}  // KPI 바로 대체됨
+
+function renderTable() {
+  const t = calc();
+  const giftPerHead = state.gifts.reduce((sum, g) => {
+    if (g.perPerson) return sum + (Number(g.price) || 0);
+    return sum;
+  }, 0);
+  const groupGiftTotal = state.gifts.reduce((sum, g) => {
+    if (!g.perPerson) return sum + (Number(g.price) || 0);
+    return sum;
+  }, 0);
+
+  // 예산 차액 (있을 때만 표시)
+  let budgetBadge = '';
+  if (state.budget > 0) {
+    const diff = state.budget - t.total;
+    if (Math.abs(diff) < 1) {
+      budgetBadge = `<span class="budget-badge ok">예산 일치 ✓</span>`;
+    } else if (diff > 0) {
+      budgetBadge = `<span class="budget-badge under">예산 ${fmt(diff)} 부족</span>`;
+    } else {
+      budgetBadge = `<span class="budget-badge over">예산 ${fmt(-diff)} 초과</span>`;
+    }
+  }
+
+  const html = `
+    <colgroup>
+      <col class="col-product">
+      <col class="col-discount">
+      <col class="col-price">
+      <col class="col-headcount">
+      <col class="col-result">
+      <col class="col-margin">
+      <col class="col-del">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>상품 / 차감 분해</th>
+        <th>할인</th>
+        <th>결제/인</th>
+        <th>인원</th>
+        <th>결제 합계</th>
+        <th>마진/인</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      ${state.rows.map(row => renderRow(row, giftPerHead, groupGiftTotal)).join('')}
+      ${state.gifts.map(g => renderGiftRow(g)).join('')}
+      <tr class="total-row">
+        <td class="row-label">총계 ${budgetBadge}</td>
+        <td class="cell-input"></td>
+        <td class="cell-input"></td>
+        <td class="cell-input">${fmt(t.totalHeadcount)}명</td>
+        <td class="cell-result"><div class="total-cell-label">결제</div><div class="total-cell-value">${fmt(t.total)}원</div></td>
+        <td class="cell-margin ${t.totalMargin<0?'neg':'pos'}"><div class="total-cell-label">마진</div><div class="total-cell-value">${fmt(t.totalMargin)}원</div></td>
+        <td class="cell-del"></td>
+      </tr>
+    </tbody>
+  `;
+  document.getElementById('mainTable').innerHTML = html;
+}
+
+function renderGiftRow(g) {
+  const totalHeads = state.rows.reduce((s, r) => s + r.headcount, 0);
+  const giftTotal = g.perPerson ? (Number(g.price) || 0) * totalHeads : (Number(g.price) || 0);
+  const marginImpact = g.perPerson
+    ? -(Number(g.price) || 0)
+    : (totalHeads > 0 ? -(Number(g.price) || 0) / totalHeads : 0);
+
+  return `
+    <tr class="gift-tr" data-gift-id="${g.id}">
+      <td class="row-label">
+        <div class="row-name-line">
+          <span class="kind-badge gift">사은품</span>
+          <input type="text" class="row-select gift-name-input" placeholder="사은품명 (예: 다이어리)" value="${g.name||''}" data-action="gift-name">
+        </div>
+      </td>
+      <td class="cell-input"><span class="dot">·</span></td>
+      <td class="cell-input price gift-price">
+        <input type="text" inputmode="numeric" value="${fmtNum(g.price)}" data-action="gift-price" placeholder="0">
+      </td>
+      <td class="cell-input small">
+        <button class="gift-toggle ${g.perPerson ? 'per-person' : ''}" data-action="gift-toggle">
+          ${g.perPerson ? '인원당' : '단체'}
+        </button>
+      </td>
+      <td class="cell-result gift-amount">${giftTotal > 0 ? '-' + fmt(giftTotal) : '0원'}</td>
+      <td class="cell-margin neg">${marginImpact !== 0 ? fmt(marginImpact) + '원' : '0원'}</td>
+      <td class="cell-del"><button class="del-btn" data-action="gift-del" title="삭제">×</button></td>
+    </tr>
+  `;
+}
+
+// 외부 서비스를 표 컬럼으로 매핑하는 키워드
+const EXT_COLUMN_KEYS = ['띵커벨', '클래스툴', 'issamGPT', '킨더보드'];
+
+function splitExternalsByColumn(externals) {
+  // 결과: { 띵커벨, 클래스툴, issamGPT, 킨더보드, 기타 }
+  const out = { '띵커벨': 0, '클래스툴': 0, 'issamGPT': 0, '킨더보드': 0, '기타': 0 };
+  if (!externals) return out;
+  for (const [name, amount] of Object.entries(externals)) {
+    let matched = false;
+    for (const key of EXT_COLUMN_KEYS) {
+      if (name.includes(key)) {
+        out[key] += Number(amount) || 0;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) out['기타'] += Number(amount) || 0;
+  }
+  return out;
+}
+
+function renderRow(row, giftPerHead, groupGiftTotal) {
+  const c = calcRow(row);
+
+  // 엑셀 정의: 연수원 = 결제 - 외부서비스 (제휴사 빼지 않음)
+  const oursPerHead = row.price - c.ext;
+
+  // 단체 사은품을 인원수로 균등 분배
+  const totalAllHeads = state.rows.reduce((s, r) => s + r.headcount, 0);
+  const groupGiftPerHead = totalAllHeads > 0 ? groupGiftTotal / totalAllHeads : 0;
+  const giftPerHeadTotal = giftPerHead + groupGiftPerHead;
+
+  // 엑셀 정의: 마진 = 연수원 - 제휴사 - 사은품
+  const marginPerHead = oursPerHead - c.partner - giftPerHeadTotal;
+
+  let nameEl;
+  let badge = '';
+  if (row.kind === 'course') {
+    badge = '<span class="kind-badge course">연수</span>';
+    const crsChips = COURSE_HOURS.map(h =>
+      `<button class="crs-chip ${row.hours===h?'active':''}" data-action="row-hours" data-hours="${h}">${courseLabel(h)}</button>`
+    ).join('');
+    nameEl = `<div class="crs-chip-wrap">${crsChips}</div>`;
+  } else if (row.kind === 'membership') {
+    badge = '<span class="kind-badge membership">회원권</span>';
+    const opts = MEMBERSHIPS.map(m => `<option value="${m.id}" ${row.productId===m.id?'selected':''}>${m.name}</option>`).join('');
+    nameEl = `<select class="row-select" data-action="row-mid">${opts}</select>`;
+  } else {
+    badge = '<span class="kind-badge package">패키지</span>';
+    const opts = PACKAGES.map(p => `<option value="${p.id}" ${row.productId===p.id?'selected':''}>${p.name}</option>`).join('');
+    nameEl = `<select class="row-select" data-action="row-pid">${opts}</select>`;
+  }
+
+  // 할인%
+  let discountStr = '';
+  if (c.list > 0 && row.price < c.list) {
+    const pct = (c.list - row.price) / c.list * 100;
+    const rounded = Math.round(pct * 10) / 10;
+    discountStr = (rounded % 1 === 0) ? String(rounded.toFixed(0)) : rounded.toFixed(1);
+  }
+
+  // 정가 노트
+  const listNote = c.list !== row.price && c.list > 0
+    ? `<div class="row-list-note">정가 ${fmt(c.list)}</div>` : '';
+
+  // 차감 분해 칩 만들기 — 그 상품에 해당하는 항목만
+  const chips = [];
+  // 연수원 몫
+  chips.push(`<span class="chip chip-ours">연수원 ${fmt(oursPerHead)}</span>`);
+  // 외부 서비스 (있는 것만)
+  if (c.externals) {
+    for (const [name, amount] of Object.entries(c.externals)) {
+      chips.push(`<span class="chip chip-ext">${name} ${fmt(amount)}</span>`);
+    }
+  }
+  // 제휴사 (있을 때만)
+  if (c.partner > 0) {
+    chips.push(`<span class="chip chip-partner">제휴사 ${fmt(c.partner)}</span>`);
+  }
+  // 사은품 (있을 때만)
+  if (giftPerHeadTotal > 0) {
+    chips.push(`<span class="chip chip-gift">사은품 ${fmt(giftPerHeadTotal)}</span>`);
+  }
+
+  return `
+    <tr data-row-id="${row.id}">
+      <td class="row-label">
+        <div class="row-name-line">${badge}${nameEl}</div>
+        ${listNote}
+        <div class="row-chips">${chips.join('')}</div>
+      </td>
+      <td class="cell-input discount">
+        <div class="input-suffix">
+          <input type="text" inputmode="decimal" value="${discountStr}" data-action="row-discount" placeholder="0">
+          <span class="suffix">%</span>
+        </div>
+      </td>
+      <td class="cell-input price">
+        <input type="text" inputmode="numeric" value="${fmtNum(row.price)}" data-action="row-price">
+      </td>
+      <td class="cell-input small">
+        <input type="text" inputmode="numeric" value="${fmtNum(row.headcount)}" data-action="row-hc" placeholder="0">
+      </td>
+      <td class="cell-result">${fmt(c.subtotal)}원</td>
+      <td class="cell-margin ${marginPerHead<0?'neg':'pos'}">${fmt(marginPerHead)}원</td>
+      <td class="cell-del"><button class="del-btn" data-action="row-del" title="삭제">×</button></td>
+    </tr>
+  `;
+}
+
+function renderKPIs() {
+  const t = calc();
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi-grid kpi-grid-2">
+      <div class="kpi">
+        <div class="kpi-label">결제 합계</div>
+        <div class="kpi-value">${fmt(t.total)}원</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">우리 마진</div>
+        <div class="kpi-value ${t.totalMargin<0?'neg':'pos'}">${fmt(t.totalMargin)}원</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTips() {
+  const t = calc();
+  const el = document.getElementById('tips');
+
+  if (state.budget <= 0) {
+    el.innerHTML = `
+      <div class="empty-tip">
+        <div class="empty-tip-ico">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="26" r="14" fill="#FFF1D8" stroke="#E0A040" stroke-width="2"/>
+            <path d="M26 42v3M38 42v3M28 49h8" stroke="#E0A040" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M32 19v8M28 23h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        예산을 입력하면<br>딱 떨어지는 단가 조합을 제안해 드려요.
+      </div>
+    `;
+    return;
+  }
+
+  if (state.headcount <= 0) {
+    el.innerHTML = `
+      <div class="empty-tip">
+        <div class="empty-tip-ico">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+            <rect x="16" y="10" width="32" height="44" rx="4" fill="#e8f0fc" stroke="#1a5fd0" stroke-width="2"/>
+            <path d="M24 22h16M24 30h16M24 38h10" stroke="#1a5fd0" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        총 인원을 입력해 주세요.
+      </div>
+    `;
+    return;
+  }
+
+  // 견적 행이 없으면 안내
+  const productRows = state.rows;
+  if (productRows.length === 0) {
+    el.innerHTML = `
+      <div class="empty-tip">
+        견적 항목을 먼저 추가해 주세요.
+      </div>
+    `;
+    return;
+  }
+
+  // 같은 상품(같은 차시 또는 같은 productId)은 한 번만 제안
+  const seenKey = new Set();
+  const uniqueRows = [];
+  for (const row of productRows) {
+    let key;
+    if (row.kind === 'course') key = `course:${row.hours}`;
+    else key = `${row.kind}:${row.productId}`;
+    if (seenKey.has(key)) continue;
+    seenKey.add(key);
+    uniqueRows.push(row);
+  }
+
+  // 각 견적 행마다 단가 조합 후보 생성
+  const blocks = [];
+  for (const row of uniqueRows) {
+    const block = buildPriceCombinations(row);
+    if (block) blocks.push(block);
+  }
+
+  if (blocks.length === 0) {
+    el.innerHTML = `
+      <div class="empty-tip">조합을 생성할 수 없어요.</div>
+    `;
+    return;
+  }
+
+  el.innerHTML = blocks.join('');
+}
+
+// 한 견적 행에 대해 예산 + 인원에 맞는 단가 조합 후보들을 생성
+function buildPriceCombinations(row) {
+  const meta = getRowMeta(row);
+  const list = meta.list;
+  if (!list || list <= 0) return null;
+
+  const budget = state.budget;
+  const targetTotal = state.headcount;
+  if (budget <= 0 || targetTotal <= 0) return null;
+
+  const candidates = [];
+
+  // 만원/5천원/천원 단위
+  const units = [
+    { v: 10000, label: '만원', tier: 'tier1' },
+    { v: 5000, label: '5천원', tier: 'tier2' },
+    { v: 1000, label: '천원', tier: 'tier3' },
+  ];
+
+  // ─── 두 가격 조합 ───
+  const aPrices = [];
+  for (let p = 10000; p <= list; p += 10000) aPrices.push(p);
+
+  for (const A of aPrices) {
+    for (const u of units) {
+      const minN = Math.max(1, targetTotal - 8);
+      const maxN = targetTotal + 8;
+      for (let totalN = minN; totalN <= maxN; totalN++) {
+        for (let Acount = 1; Acount < totalN; Acount++) {
+          const Bcount = totalN - Acount;
+          const remaining = budget - A * Acount;
+          if (remaining <= 0) continue;
+          const Bexact = remaining / Bcount;
+          if (Bexact <= 0 || Bexact > list) continue;
+          if (Math.abs(Bexact - A) < 1) continue;
+          const Bround = Math.round(Bexact / u.v) * u.v;
+          if (Bround <= 0 || Bround > list) continue;
+          if (Bround === A) continue;
+          const sum = A * Acount + Bround * Bcount;
+          const diff = budget - sum;
+          if (Math.abs(diff) <= u.v / 2) {
+            candidates.push({
+              kind: 'two',
+              priceA: A, countA: Acount,
+              priceB: Bround, countB: Bcount,
+              sum, diff,
+              unit: u.v, unitLabel: u.label, tier: u.tier,
+              totalCount: totalN,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // 중복 제거
+  const seen = new Set();
+  const unique = [];
+  for (const c of candidates) {
+    const a = c.priceA <= c.priceB ? c : { ...c, priceA: c.priceB, priceB: c.priceA, countA: c.countB, countB: c.countA };
+    const key = `t:${a.priceA}:${a.countA}:${a.priceB}:${a.countB}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(c);
+  }
+
+  // 정렬
+  unique.sort((a, b) => {
+    const da = Math.abs(a.totalCount - targetTotal);
+    const db = Math.abs(b.totalCount - targetTotal);
+    if (da !== db) return da - db;
+    if (a.unit !== b.unit) return b.unit - a.unit;
+    return Math.abs(a.diff) - Math.abs(b.diff);
+  });
+
+  const top = unique.slice(0, 6);
+  if (top.length === 0) return null;
+
+  return `
+    <div class="combo-block">
+      <div class="combo-block-head">
+        <span class="combo-block-name">${meta.name}</span>
+        <span class="combo-block-meta">정가 ${fmt(list)}원 · 예산 ${fmt(budget)}원 / ${targetTotal}명 · 클릭하면 적용됩니다</span>
+      </div>
+      <div class="combo-list">
+        ${top.map((c, i) => renderCombo(c, row, meta, targetTotal, budget, i)).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderCombo(c, row, meta, targetTotal, budget, idx) {
+  const giftPerHead = state.gifts.reduce((s, g) => {
+    return s + (g.perPerson ? (Number(g.price) || 0) : (targetTotal > 0 ? (Number(g.price) || 0) / targetTotal : 0));
+  }, 0);
+
+  const headDiff = c.totalCount - targetTotal;
+  let headDiffTag = '';
+  if (headDiff !== 0) {
+    headDiffTag = `<span class="head-diff">총 ${c.totalCount}명 (${headDiff > 0 ? '+' : ''}${headDiff})</span>`;
+  } else {
+    headDiffTag = `<span class="head-diff exact">총 ${c.totalCount}명 ✓</span>`;
+  }
+
+  let diffNote = '';
+  if (Math.abs(c.diff) < 1) {
+    diffNote = '예산 일치 ✓';
+  } else if (c.diff > 0) {
+    diffNote = `예산 ${fmt(c.diff)}원 부족`;
+  } else {
+    diffNote = `예산 ${fmt(-c.diff)}원 초과`;
+  }
+
+  const discountA = meta.list > 0 ? (1 - c.priceA / meta.list) * 100 : 0;
+  const discountB = meta.list > 0 ? (1 - c.priceB / meta.list) * 100 : 0;
+  const marginA = (c.priceA - meta.ext - meta.partner - giftPerHead) * c.countA;
+  const marginB = (c.priceB - meta.ext - meta.partner - giftPerHead) * c.countB;
+  const totalMargin = marginA + marginB;
+
+  // 조합 데이터를 data-attribute로 인코딩 (클릭 시 적용)
+  const comboData = JSON.stringify({
+    rowId: row.id,
+    priceA: c.priceA, countA: c.countA,
+    priceB: c.priceB, countB: c.countB,
+  }).replace(/"/g, '&quot;');
+
+  return `
+    <div class="combo-item" data-action="apply-combo" data-combo="${comboData}" role="button" tabindex="0">
+      <div class="combo-item-main">
+        <strong class="combo-count">${c.countA}명</strong>
+        <span class="combo-x">×</span>
+        <strong class="combo-price">${fmt(c.priceA)}</strong>
+        <span class="combo-plus">+</span>
+        <strong class="combo-count">${c.countB}명</strong>
+        <span class="combo-x">×</span>
+        <strong class="combo-price">${fmt(c.priceB)}</strong>
+        <span class="combo-tag ${c.tier}">${c.unitLabel} 단위</span>
+        ${headDiffTag}
+      </div>
+      <div class="combo-item-meta">
+        할인 ${pct1(discountA)} / ${pct1(discountB)} · 합계 ${fmt(c.sum)}원 · ${diffNote} · 마진 <span class="combo-margin">${fmt(totalMargin)}원</span>
+      </div>
+    </div>
+  `;
+}
+
+// ───── EVENTS ─────
+function attachAmount(el, setValue) {
+  el.oninput = () => {
+    const cleaned = el.value.replace(/[^\d]/g, '');
+    const num = cleaned === '' ? 0 : Number(cleaned);
+    setValue(num);
+    el.value = cleaned === '' ? '' : Number(cleaned).toLocaleString('ko-KR');
+    render();
+  };
+}
+function attachInt(el, setValue, min = 0) {
+  el.oninput = () => {
+    const cleaned = el.value.replace(/[^\d]/g, '');
+    let n = cleaned === '' ? min : Number(cleaned);
+    if (n < min) n = min;
+    setValue(n);
+    el.value = String(n);
+    render();
+  };
+}
+function findRow(el) {
+  const tr = el.closest('tr[data-row-id]');
+  if (!tr) return null;
+  return state.rows.find(x => x.id === Number(tr.dataset.rowId));
+}
+
+function bindEvents() {
+  document.querySelectorAll('[data-action]').forEach(el => {
+    const action = el.dataset.action;
+
+    if (action === 'budget') attachAmount(el, n => state.budget = n);
+    else if (action === 'headcount') attachInt(el, n => state.headcount = n, 0);
+
+    else if (action === 'add-course-short') el.onclick = () => { state.rows.push({ id: nid(), kind: 'course', hours: 5, price: 25000, headcount: 0 }); render(); };
+    else if (action === 'add-course-15') el.onclick = () => { state.rows.push({ id: nid(), kind: 'course', hours: 15, price: 50000, headcount: 0 }); render(); };
+    else if (action === 'add-course-30') el.onclick = () => { state.rows.push({ id: nid(), kind: 'course', hours: 30, price: 85000, headcount: 0 }); render(); };
+    else if (action === 'add-course-60') el.onclick = () => { state.rows.push({ id: nid(), kind: 'course', hours: 60, price: 140000, headcount: 0 }); render(); };
+    else if (action === 'toggle-membership-drop') el.onclick = () => {
+      const drop = document.getElementById('memDrop');
+      const isOpen = drop.classList.toggle('open');
+      el.textContent = isOpen ? '▲ 회원권' : '+ 회원권';
+      // 패키지 드롭은 닫기
+      document.getElementById('pkgDrop').classList.remove('open');
+      const pb = document.getElementById('pkgToggleBtn');
+      if (pb) pb.textContent = '+ 패키지';
+    };
+    else if (action === 'toggle-package-drop') el.onclick = () => {
+      const drop = document.getElementById('pkgDrop');
+      const isOpen = drop.classList.toggle('open');
+      el.textContent = isOpen ? '▲ 패키지' : '+ 패키지';
+      ['memDrop','crsDrop'].forEach(id => document.getElementById(id)?.classList.remove('open'));
+      const mb = document.getElementById('memToggleBtn'); if (mb) mb.textContent = '+ 회원권';
+      const cb = document.getElementById('crsToggleBtn'); if (cb) cb.textContent = '+ 단체연수';
+    };
+    else if (action === 'toggle-course-drop') el.onclick = () => {
+      const drop = document.getElementById('crsDrop');
+      const isOpen = drop.classList.toggle('open');
+      el.textContent = isOpen ? '▲ 단체연수' : '+ 단체연수';
+      ['memDrop','pkgDrop'].forEach(id => document.getElementById(id)?.classList.remove('open'));
+      const mb = document.getElementById('memToggleBtn'); if (mb) mb.textContent = '+ 회원권';
+      const pb = document.getElementById('pkgToggleBtn'); if (pb) pb.textContent = '+ 패키지';
+    };
+
+    else if (action === 'row-hours') {
+      const row = findRow(el);
+      if (!row) return;
+      el.onclick = () => {
+        const newH = Number(el.dataset.hours);
+        const oldStandard = STANDARD_PRICES[row.hours];
+        row.hours = newH;
+        if (row.price === oldStandard) row.price = STANDARD_PRICES[newH] || row.price;
+        render();
+      };
+    }
+    else if (action === 'row-mid') {
+      const row = findRow(el);
+      if (!row) return;
+      el.onchange = () => {
+        const oldM = MEMBERSHIPS.find(x => x.id === row.productId);
+        const newM = MEMBERSHIPS.find(x => x.id === el.value);
+        row.productId = el.value;
+        if (oldM && newM && row.price === oldM.price) row.price = newM.price;
+        render();
+      };
+    }
+    else if (action === 'row-pid') {
+      const row = findRow(el);
+      if (!row) return;
+      el.onchange = () => {
+        const oldP = PACKAGES.find(x => x.id === row.productId);
+        const newP = PACKAGES.find(x => x.id === el.value);
+        row.productId = el.value;
+        if (oldP && newP && row.price === oldP.price) row.price = newP.price;
+        render();
+      };
+    }
+    else if (action === 'row-price') {
+      const row = findRow(el);
+      if (row) attachAmount(el, n => row.price = n);
+    }
+    else if (action === 'row-discount') {
+      const row = findRow(el);
+      if (!row) return;
+      el.oninput = () => {
+        // 숫자와 . 만 허용
+        let v = el.value.replace(/[^\d.]/g, '');
+        // . 은 한 번만
+        const firstDot = v.indexOf('.');
+        if (firstDot !== -1) {
+          v = v.slice(0, firstDot + 1) + v.slice(firstDot + 1).replace(/\./g, '');
+        }
+        const num = (v === '' || v === '.') ? 0 : Number(v);
+        const meta = getRowMeta(row);
+        // 할인 % → price 역산
+        let newPrice = Math.round(meta.list * (1 - num / 100));
+        if (newPrice < 0) newPrice = 0;
+        row.price = newPrice;
+        el.value = v;
+        render();
+      };
+    }
+    else if (action === 'row-hc') {
+      const row = findRow(el);
+      if (row) attachInt(el, n => row.headcount = n, 0);
+    }
+    else if (action === 'row-del') {
+      el.onclick = () => {
+        const row = findRow(el);
+        if (row) state.rows = state.rows.filter(x => x.id !== row.id);
+        render();
+      };
+    }
+
+    // 조합 클릭 → 견적 항목에 적용
+    else if (action === 'apply-combo') {
+      el.onclick = () => {
+        try {
+          const data = JSON.parse(el.dataset.combo.replace(/&quot;/g, '"'));
+          applyCombo(data);
+        } catch (e) { console.error(e); }
+      };
+    }
+
+    // 사은품
+    else if (action === 'gift-add') {
+      el.onclick = () => {
+        state.gifts.push({ id: nid(), name: '', price: 0, perPerson: true });
+        render();
+      };
+    }
+    else if (action === 'gift-name') {
+      el.oninput = () => {
+        const id = Number(el.closest('[data-gift-id]').dataset.giftId);
+        const g = state.gifts.find(x => x.id === id);
+        if (g) g.name = el.value;
+      };
+    }
+    else if (action === 'gift-price') {
+      const id = Number(el.closest('[data-gift-id]').dataset.giftId);
+      const g = state.gifts.find(x => x.id === id);
+      if (g) attachAmount(el, n => g.price = n);
+    }
+    else if (action === 'gift-toggle') {
+      el.onclick = () => {
+        const id = Number(el.closest('[data-gift-id]').dataset.giftId);
+        const g = state.gifts.find(x => x.id === id);
+        if (g) g.perPerson = !g.perPerson;
+        render();
+      };
+    }
+    else if (action === 'gift-del') {
+      el.onclick = () => {
+        const id = Number(el.closest('[data-gift-id]').dataset.giftId);
+        state.gifts = state.gifts.filter(x => x.id !== id);
+        render();
+      };
+    }
+  });
+}
+
+render();
+
+// 칩 목록 초기화 (한 번만)
+(function initChips() {
+  // 회원권 칩
+  const memList = document.getElementById('memChipList');
+  if (memList) {
+    MEMBERSHIPS.forEach(m => {
+      const btn = document.createElement('button');
+      btn.className = 'pkg-chip';
+      btn.innerHTML = `${m.name}<span class="pkg-chip-price">&nbsp;${fmt(m.price)}원</span>`;
+      btn.onclick = () => {
+        state.rows.push({ id: nid(), kind: 'membership', productId: m.id, price: m.price, headcount: 0 });
+        document.getElementById('memDrop').classList.remove('open');
+        const tb = document.getElementById('memToggleBtn');
+        if (tb) tb.textContent = '+ 회원권';
+        render();
+      };
+      memList.appendChild(btn);
+    });
+  }
+  // 단체연수 칩
+  const crsList = document.getElementById('crsChipList');
+  if (crsList) {
+    COURSE_HOURS.forEach(h => {
+      const btn = document.createElement('button');
+      btn.className = 'pkg-chip';
+      btn.innerHTML = `${courseLabel(h)}<span class="pkg-chip-price">&nbsp;${fmt(STANDARD_PRICES[h])}원</span>`;
+      btn.onclick = () => {
+        state.rows.push({ id: nid(), kind: 'course', hours: h, price: STANDARD_PRICES[h], headcount: 0 });
+        document.getElementById('crsDrop').classList.remove('open');
+        const tb = document.getElementById('crsToggleBtn');
+        if (tb) tb.textContent = '+ 단체연수';
+        render();
+      };
+      crsList.appendChild(btn);
+    });
+  }
+  // 패키지 칩
+  const pkgList = document.getElementById('pkgChipList');
+  if (pkgList) {
+    PACKAGES.forEach(p => {
+      const btn = document.createElement('button');
+      btn.className = 'pkg-chip';
+      btn.innerHTML = `${p.name}<span class="pkg-chip-price">&nbsp;${fmt(p.price)}원</span>`;
+      btn.onclick = () => {
+        state.rows.push({ id: nid(), kind: 'package', productId: p.id, price: p.price, headcount: 0 });
+        document.getElementById('pkgDrop').classList.remove('open');
+        const tb = document.getElementById('pkgToggleBtn');
+        if (tb) tb.textContent = '+ 패키지';
+        render();
+      };
+      pkgList.appendChild(btn);
+    });
+  }
+})();
 </script>
-</body></html>
+</body>
+</html>
